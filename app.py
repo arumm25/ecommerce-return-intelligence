@@ -340,46 +340,46 @@ except Exception as e:
 # ============================================================
 
 NAV_ITEMS = {
-    "Overview": "Dashboard",
-    "Single prediction": "Return Prediction",
-    "Batch prediction": "Batch Prediction",
-    "Model performance": "Model Insights",
-    "Model details": "Model Information",
+    "Ringkasan": "Dashboard",
+    "Prediksi Pesanan": "Return Prediction",
+    "Prediksi Massal": "Batch Prediction",
+    "Performa Model": "Model Insights",
+    "Informasi Model": "Model Information",
 }
 
 NAV_DESCRIPTIONS = {
-    "Dashboard": "A concise view of model quality and the strongest return-risk signals.",
-    "Return Prediction": "Assess one order using customer, product, payment, and delivery details.",
-    "Batch Prediction": "Score multiple orders from a CSV file and export the prediction results.",
-    "Model Insights": "Review evaluation metrics and the features contributing most to predictions.",
-    "Model Information": "Explore the model architecture, preprocessing workflow, and limitations.",
+    "Dashboard": "Ringkasan kualitas model dan faktor yang berkaitan dengan risiko retur.",
+    "Return Prediction": "Analisis satu pesanan berdasarkan informasi pelanggan, produk, pembayaran, dan pengiriman.",
+    "Batch Prediction": "Analisis banyak pesanan dari file CSV dan unduh hasil prediksinya.",
+    "Model Insights": "Tinjau metrik evaluasi dan fitur yang paling berpengaruh terhadap prediksi.",
+    "Model Information": "Pelajari algoritma, alur prapemrosesan, dan keterbatasan model.",
 }
 
 PAGE_HEADERS = {
     "Dashboard": (
-        "RETURN ANALYTICS",
-        "Return risk overview",
-        "Monitor model quality and explore the strongest signals associated with order returns."
+        "ANALISIS RETUR",
+        "Ringkasan risiko retur",
+        "Pantau kualitas model dan kenali faktor yang berkaitan dengan kemungkinan retur pesanan."
     ),
     "Return Prediction": (
-        "PREDICTION WORKSPACE",
-        "Single-order assessment",
-        "Enter an order profile to estimate its return probability using the deployed model."
+        "RUANG PREDIKSI",
+        "Prediksi satu pesanan",
+        "Masukkan informasi pesanan untuk memperkirakan kemungkinan pesanan mengalami retur."
     ),
     "Batch Prediction": (
-        "PREDICTION WORKSPACE",
-        "Batch order assessment",
-        "Upload order records, validate the required fields, and generate predictions at scale."
+        "RUANG PREDIKSI",
+        "Prediksi banyak pesanan",
+        "Unggah data pesanan, periksa kelengkapan kolom, dan lakukan prediksi secara massal."
     ),
     "Model Insights": (
-        "MODEL EVALUATION",
-        "Performance and predictive drivers",
-        "Review the final test metrics and the relative importance of the model input features."
+        "EVALUASI MODEL",
+        "Performa dan faktor prediksi",
+        "Tinjau hasil evaluasi akhir dan tingkat kepentingan fitur yang digunakan model."
     ),
     "Model Information": (
-        "TECHNICAL REFERENCE",
-        "Model documentation",
-        "Understand the selected algorithm, its component learners, and the end-to-end workflow."
+        "INFORMASI TEKNIS",
+        "Dokumentasi model",
+        "Pelajari algoritma terpilih, algoritma penyusunnya, dan alur kerja prediksi."
     ),
 }
 
@@ -389,10 +389,10 @@ st.sidebar.markdown(
         <div class="brand-symbol">RI</div>
         <div class="brand-copy">
             <div class="brand-name">RETURN INTELLIGENCE</div>
-            <div class="brand-caption">E-commerce risk analytics</div>
+            <div class="brand-caption">Analisis Risiko Retur E-Commerce</div>
         </div>
     </div>
-    <div class="sidebar-section-label">WORKSPACE</div>
+    <div class="sidebar-section-label">MENU UTAMA</div>
     ''',
     unsafe_allow_html=True
 )
@@ -413,18 +413,26 @@ for nav_label, target_page in NAV_ITEMS.items():
 
 page = st.session_state.active_page
 
+PAGE_DISPLAY_NAMES = {
+    "Dashboard": "Ringkasan",
+    "Return Prediction": "Prediksi Pesanan",
+    "Batch Prediction": "Prediksi Massal",
+    "Model Insights": "Performa Model",
+    "Model Information": "Informasi Model"
+}
+
 st.sidebar.markdown(
     f'''
     <div class="nav-context">
-        <div class="nav-context-label">CURRENT VIEW</div>
-        <div class="nav-context-title">{page}</div>
+        <div class="nav-context-label">HALAMAN AKTIF</div>
+        <div class="nav-context-title">{PAGE_DISPLAY_NAMES[page]}</div>
         <div class="nav-context-copy">{NAV_DESCRIPTIONS[page]}</div>
     </div>
     <div class="sidebar-system">
-        <div class="system-heading">MODEL STATUS <span class="system-live">● LIVE</span></div>
+        <div class="system-heading">STATUS MODEL <span class="system-live">● AKTIF</span></div>
         <div class="system-model">Voting Classifier</div>
-        <div class="system-meta">3 base learners · Soft voting</div>
-        <div class="system-version">Release 1.0.0</div>
+        <div class="system-meta">3 algoritma dasar · Soft voting</div>
+        <div class="system-version">Versi 1.0.0</div>
     </div>
     ''',
     unsafe_allow_html=True
@@ -450,19 +458,41 @@ render_page_header(page)
 # 7. DASHBOARD OVERVIEW
 # ============================================================
 
+FEATURE_LABELS_ID = {
+    "customer_city": "Kota pelanggan",
+    "product_weight_kg": "Berat produk (kg)",
+    "customer_segment": "Segmen pelanggan",
+    "order_priority": "Prioritas pesanan",
+    "package_size": "Ukuran paket",
+    "product_category": "Kategori produk",
+    "account_age_months": "Usia akun (bulan)",
+    "order_value_band": "Rentang nilai pesanan",
+    "payment_method": "Metode pembayaran",
+    "promised_delivery_days": "Estimasi waktu pengiriman (hari)",
+    "order_date": "Tanggal pesanan",
+    "order_month": "Bulan pesanan",
+    "order_dayofweek": "Hari pesanan",
+    "shipping_method": "Metode pengiriman",
+    "order_amount_hike_pct": "Kenaikan nilai pesanan (%)",
+    "locker_distance_km": "Jarak ke loker (km)",
+    "preferred_contact_channel": "Saluran komunikasi pilihan",
+    "estimated_monthly_spend_usd": "Estimasi belanja bulanan (USD)",
+    "origin_zone_code": "Kode zona asal pengiriman"
+}
+
 if page == "Dashboard":
 
-    st.markdown('<div class="hero-panel"><div class="hero-kicker">DECISION SUPPORT SNAPSHOT</div><div class="hero-title">Understand the signals behind order returns.</div><div class="hero-copy">Track the model’s evaluation results, identify the strongest predictive drivers, and move directly into single-order or batch assessment.</div></div>', unsafe_allow_html=True)
-    st.subheader("Performance at a glance")
-    st.caption("Evaluation metrics below summarize the final model performance on the held-out test dataset.")
+    st.markdown('<div class="hero-panel"><div class="hero-kicker">RINGKASAN PENDUKUNG KEPUTUSAN</div><div class="hero-title">Pahami faktor yang berkaitan dengan retur pesanan.</div><div class="hero-copy">Pantau hasil evaluasi model, kenali faktor prediksi yang paling berpengaruh, dan mulai analisis satu pesanan maupun banyak pesanan.</div></div>', unsafe_allow_html=True)
+    st.subheader("Ringkasan performa model")
+    st.caption("Metrik berikut merangkum kinerja model pada data pengujian yang tidak digunakan saat pelatihan.")
 
     c1, c2, c3, c4 = st.columns(4)
 
     metrics = [
-        ("Accuracy", performance["accuracy"]),
-        ("Precision", performance["precision"]),
+        ("Akurasi", performance["accuracy"]),
+        ("Presisi", performance["precision"]),
         ("Recall", performance["recall"]),
-        ("F1-Score", performance["f1_score"])
+        ("Skor F1", performance["f1_score"])
     ]
 
     for col, (label, value) in zip(
@@ -477,7 +507,7 @@ if page == "Dashboard":
                 <div class="metric-card">
                     <div class="metric-label">{label}</div>
                     <div class="metric-value">{value*100:.2f}%</div>
-                    <div class="metric-note">Final test performance</div>
+                    <div class="metric-note">Hasil pada data pengujian</div>
                 </div>
                 """,
                 unsafe_allow_html=True
@@ -489,17 +519,17 @@ if page == "Dashboard":
 
     with left:
 
-        st.markdown("### Model performance profile")
-        st.caption("Comparison of the four evaluation metrics.")
+        st.markdown("### Profil performa model")
+        st.caption("Perbandingan empat metrik evaluasi model.")
 
         metric_df = pd.DataFrame({
-            "Metric": [
-                "Accuracy",
-                "Precision",
+            "Metrik": [
+                "Akurasi",
+                "Presisi",
                 "Recall",
-                "F1-Score"
+                "Skor F1"
             ],
-            "Score": [
+            "Skor": [
                 performance["accuracy"],
                 performance["precision"],
                 performance["recall"],
@@ -509,12 +539,12 @@ if page == "Dashboard":
 
         fig = px.bar(
             metric_df,
-            x="Metric",
-            y="Score",
-            text=metric_df["Score"].map(
+            x="Metrik",
+            y="Skor",
+            text=metric_df["Skor"].map(
                 lambda x: f"{x:.2%}"
             ),
-            color="Score",
+            color="Skor",
             color_continuous_scale="Teal"
         )
 
@@ -532,24 +562,30 @@ if page == "Dashboard":
 
     with right:
 
-        st.markdown("### Top predictive features")
-        st.caption("Features with the highest reported importance scores.")
+        st.markdown("### Fitur paling berpengaruh")
+        st.caption("Fitur dengan nilai kepentingan tertinggi pada model. Nama fitur ditampilkan dalam Bahasa Indonesia jika tersedia.")
 
         top_features = feature_importance.sort_values(
             "Importance Mean",
             ascending=True
-        ).tail(10)
+        ).tail(10).copy()
+        top_features["Nama fitur"] = top_features["Feature"].map(
+            lambda value: FEATURE_LABELS_ID.get(value, value)
+        )
 
         fig = px.bar(
             top_features,
             x="Importance Mean",
-            y="Feature",
+            y="Nama fitur",
             orientation="h",
             color="Importance Mean",
             color_continuous_scale="Teal"
         )
 
         fig.update_layout(
+            xaxis_title="Nilai kepentingan fitur",
+            yaxis_title="Fitur",
+            coloraxis_colorbar_title="Kepentingan",
             plot_bgcolor="white",
             paper_bgcolor="white"
         )
@@ -559,26 +595,71 @@ if page == "Dashboard":
             use_container_width=True
         )
 
-    st.markdown('<div class="panel-heading">Get started</div>', unsafe_allow_html=True)
+    st.markdown('<div class="panel-heading">Mulai gunakan aplikasi</div>', unsafe_allow_html=True)
     guide_cols = st.columns(3)
     guide_items = [
-        ("01", "Predict an order", "Enter customer, product, and delivery information to estimate return probability."),
-        ("02", "Process a data file", "Upload a CSV to generate predictions for multiple orders and export the results."),
-        ("03", "Explore model quality", "Review evaluation metrics and feature importance to understand model behavior.")
+        ("01", "Prediksi satu pesanan", "Masukkan informasi pelanggan, produk, dan pengiriman untuk memperkirakan kemungkinan retur."),
+        ("02", "Prediksi banyak pesanan", "Unggah file CSV untuk memprediksi beberapa pesanan sekaligus dan mengunduh hasilnya."),
+        ("03", "Tinjau kualitas model", "Pelajari metrik evaluasi dan tingkat kepentingan fitur untuk memahami kinerja model.")
     ]
     for guide_col, (number, title, description) in zip(guide_cols, guide_items):
         with guide_col:
             st.markdown(f'<div class="section-card" style="min-height:142px"><div style="color:#0F9D91;font-size:11px;font-weight:800;letter-spacing:.12em">{number}</div><div class="panel-heading" style="margin-top:8px">{title}</div><div class="panel-description" style="margin-top:7px;margin-bottom:0">{description}</div></div>', unsafe_allow_html=True)
-    st.markdown('<div class="info-strip">Interpretation note: model metrics describe performance on the evaluation dataset. Individual predictions are estimates and should be considered alongside operational context.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="info-strip">Catatan: metrik model menggambarkan kinerja pada data evaluasi. Hasil prediksi merupakan estimasi dan perlu dipertimbangkan bersama kondisi operasional.</div>', unsafe_allow_html=True)
 
 # ============================================================
 # 8. INPUT FORM
 # ============================================================
 
+CATEGORY_LABELS_ID = {
+    "consumer": "Konsumen",
+    "enterprise": "Perusahaan",
+    "premium": "Premium",
+    "small business": "Usaha kecil",
+    "low": "Rendah",
+    "normal": "Normal",
+    "high": "Tinggi",
+    "urgent": "Mendesak",
+    "small": "Kecil",
+    "medium": "Sedang",
+    "large": "Besar",
+    "oversized": "Sangat besar",
+    "automotive": "Otomotif",
+    "beauty": "Kecantikan",
+    "books": "Buku",
+    "electronics": "Elektronik",
+    "fashion": "Fashion",
+    "grocery": "Kebutuhan sehari-hari",
+    "health & personal care": "Kesehatan dan perawatan diri",
+    "home & kitchen": "Rumah tangga dan dapur",
+    "office supplies": "Perlengkapan kantor",
+    "pet supplies": "Perlengkapan hewan peliharaan",
+    "sports & fitness": "Olahraga dan kebugaran",
+    "toys": "Mainan",
+    "bank transfer": "Transfer bank",
+    "cash on delivery": "Bayar di tempat",
+    "credit card": "Kartu kredit",
+    "debit card": "Kartu debit",
+    "digital wallet": "Dompet digital",
+    "paypal": "PayPal",
+    "economy": "Ekonomis",
+    "express": "Ekspres",
+    "international": "Internasional",
+    "same day": "Hari yang sama",
+    "standard": "Standar",
+    "app push": "Notifikasi aplikasi",
+    "email": "Email",
+    "phone": "Telepon",
+    "sms": "SMS"
+}
+
+def display_category_id(value):
+    return CATEGORY_LABELS_ID.get(value, value)
+
 def prediction_form():
 
-    st.subheader("Order profile")
-    st.caption("Provide the order attributes below. The model will process the inputs using the same preprocessing pipeline used during training.")
+    st.subheader("Informasi pesanan")
+    st.caption("Lengkapi informasi pesanan berikut. Model akan memproses data menggunakan alur prapemrosesan yang sama seperti saat pelatihan.")
 
     with st.form("prediction_form"):
 
@@ -587,48 +668,51 @@ def prediction_form():
         with col1:
 
             customer_city = st.text_input(
-                "Customer City",
+                "Kota pelanggan",
                 "Jakarta"
             )
 
             product_weight_kg = st.number_input(
-                "Product Weight (kg)",
+                "Berat produk (kg)",
                 min_value=0.0,
                 value=1.0
             )
 
             customer_segment = st.selectbox(
-                "Customer Segment",
+                "Segmen pelanggan",
                 [
                     "consumer",
                     "enterprise",
                     "premium",
                     "small business"
-                ]
+                ],
+                format_func=display_category_id
             )
 
             order_priority = st.selectbox(
-                "Order Priority",
+                "Prioritas pesanan",
                 [
                     "low",
                     "normal",
                     "high",
                     "urgent"
-                ]
+                ],
+                format_func=display_category_id
             )
 
             package_size = st.selectbox(
-                "Package Size",
+                "Ukuran paket",
                 [
                     "small",
                     "medium",
                     "large",
                     "oversized"
-                ]
+                ],
+                format_func=display_category_id
             )
 
             product_category = st.selectbox(
-                "Product Category",
+                "Kategori produk",
                 [
                     "automotive",
                     "beauty",
@@ -642,17 +726,18 @@ def prediction_form():
                     "pet supplies",
                     "sports & fitness",
                     "toys"
-                ]
+                ],
+                format_func=display_category_id
             )
 
             account_age_months = st.number_input(
-                "Account Age (Months)",
+                "Usia akun (bulan)",
                 min_value=0.0,
                 value=12.0
             )
 
             order_value_band = st.selectbox(
-                "Order Value Band",
+                "Rentang nilai pesanan",
                 [
                     "10-49",
                     "50-99",
@@ -663,7 +748,7 @@ def prediction_form():
             )
 
             payment_method = st.selectbox(
-                "Payment Method",
+                "Metode pembayaran",
                 [
                     "bank transfer",
                     "cash on delivery",
@@ -671,66 +756,72 @@ def prediction_form():
                     "debit card",
                     "digital wallet",
                     "paypal"
-                ]
+                ],
+                format_func=display_category_id
             )
 
         with col2:
 
             promised_delivery_days = st.number_input(
-                "Promised Delivery Days",
+                "Estimasi waktu pengiriman (hari)",
                 min_value=0.0,
                 value=5.0
             )
 
             order_date = st.date_input(
-                "Order Date"
+                "Tanggal pesanan"
             )
 
             shipping_method = st.selectbox(
-                "Shipping Method",
+                "Metode pengiriman",
                 [
                     "economy",
                     "express",
                     "international",
                     "same day",
                     "standard"
-                ]
+                ],
+                format_func=display_category_id
             )
 
             order_amount_hike_pct = st.number_input(
-                "Order Amount Hike (%)",
+                "Kenaikan nilai pesanan (%)",
                 value=15.0
             )
 
             locker_distance_km = st.number_input(
-                "Locker Distance (km)",
+                "Jarak ke loker (km)",
                 min_value=0.0,
                 value=3.0
             )
 
             preferred_contact_channel = st.selectbox(
-                "Preferred Contact Channel",
+                "Saluran komunikasi pilihan",
                 [
                     "app push",
                     "email",
                     "phone",
                     "sms"
-                ]
+                ],
+                format_func=display_category_id
             )
 
             estimated_monthly_spend_usd = st.number_input(
-                "Estimated Monthly Spend (USD)",
+                "Estimasi belanja bulanan (USD)",
                 min_value=0.0,
                 value=300.0
             )
 
-            origin_zone_code = st.text_input(
-                "Origin Zone Code",
-                "csv-bc-106"
-            )
+            origin_zone_code = None
+            if "origin_zone_code" in input_features:
+                origin_zone_code = st.text_input(
+                    "Kode zona asal pengiriman",
+                    value="",
+                    help="Fitur ini berasal dari data zona asal pengiriman pada dataset. Gunakan kode dari sumber data pesanan atau sistem logistik; jangan mengisi dengan kode perkiraan. Jika tidak tersedia, biarkan kosong agar pipeline menangani nilai tersebut sesuai konfigurasi pelatihan."
+                )
 
         submitted = st.form_submit_button(
-            "Generate return prediction",
+            "Proses prediksi pesanan",
             use_container_width=True
         )
 
@@ -752,9 +843,11 @@ def prediction_form():
             "order_amount_hike_pct": order_amount_hike_pct,
             "locker_distance_km": locker_distance_km,
             "preferred_contact_channel": preferred_contact_channel,
-            "estimated_monthly_spend_usd": estimated_monthly_spend_usd,
-            "origin_zone_code": origin_zone_code
+            "estimated_monthly_spend_usd": estimated_monthly_spend_usd
         }])
+
+        if "origin_zone_code" in input_features:
+            raw_data["origin_zone_code"] = origin_zone_code
 
         try:
 
@@ -774,10 +867,10 @@ def prediction_form():
             return_probability = float(probability[1])
 
             st.markdown("---")
-            st.markdown("## Prediction assessment")
+            st.markdown("## Hasil analisis prediksi")
             st.caption(
-                "The result below combines the model's predicted class with the probability "
-                "estimated for each outcome."
+                "Hasil berikut menampilkan klasifikasi model beserta probabilitas estimasi untuk setiap kemungkinan. "
+                ""
             )
 
             no_return_probability = float(probability[0])
@@ -786,67 +879,67 @@ def prediction_form():
             # Probability bands are descriptive guidance for users, not model confidence
             # scores and not separately calibrated business-risk categories.
             if return_probability < 0.30:
-                risk_band = "LOWER RETURN LIKELIHOOD"
+                risk_band = "KEMUNGKINAN RETUR RENDAH"
                 risk_color = "#13856D"
                 interpretation = (
-                    "The model estimates a relatively low likelihood of return. "
-                    "The predicted class is consistent with the probability being below 50%."
+                    "Model memperkirakan kemungkinan retur relatif rendah. "
+                    "Hasil klasifikasi menunjukkan tidak retur karena probabilitas berada di bawah ambang 50%."
                 )
                 recommended_action = (
-                    "Continue the standard order-fulfilment process. Apply normal delivery "
-                    "monitoring and retain the usual customer-service procedures."
+                    "Lanjutkan proses pemenuhan pesanan seperti biasa. Pantau pengiriman "
+                    "secara rutin dan terapkan prosedur layanan pelanggan standar."
                 )
             elif return_probability < 0.60:
-                risk_band = "MODERATE RETURN LIKELIHOOD"
+                risk_band = "KEMUNGKINAN RETUR SEDANG"
                 risk_color = "#B7791F"
                 interpretation = (
-                    "The estimated return probability is not negligible, but it remains below "
-                    "or close to the model's 50% classification threshold. Review the order "
-                    "details before taking any exceptional action."
+                    "Kemungkinan retur tetap perlu diperhatikan, tetapi probabilitasnya masih di bawah "
+                    "atau mendekati ambang klasifikasi model sebesar 50%. Tinjau informasi pesanan "
+                    "sebelum mengambil tindakan khusus."
                 )
                 recommended_action = (
-                    "Consider routine follow-up on delivery progress and check that order, "
-                    "payment, and delivery details are accurate. Avoid automatically delaying "
-                    "or cancelling the order."
+                    "Pantau perkembangan pengiriman dan periksa kembali ketepatan informasi pesanan, "
+                    "pembayaran, serta pengiriman. Hindari menunda "
+                    "atau membatalkan pesanan secara otomatis."
                 )
             elif return_probability < 0.80:
-                risk_band = "ELEVATED RETURN LIKELIHOOD"
+                risk_band = "KEMUNGKINAN RETUR MENINGKAT"
                 risk_color = "#C05621"
                 interpretation = (
-                    "The model estimates a higher likelihood of return. This is a useful "
-                    "screening signal for prioritising an operational review, not a certainty."
+                    "Model memperkirakan kemungkinan retur lebih tinggi. Hasil ini dapat digunakan "
+                    "sebagai sinyal untuk memprioritaskan pemeriksaan, bukan sebagai kepastian."
                 )
                 recommended_action = (
-                    "Prioritise a manual review of the order details. Where appropriate, "
-                    "confirm delivery information and provide proactive customer support."
+                    "Prioritaskan pemeriksaan informasi pesanan. Jika diperlukan, "
+                    "konfirmasikan informasi pengiriman dan berikan dukungan proaktif kepada pelanggan."
                 )
             else:
-                risk_band = "HIGH RETURN LIKELIHOOD"
+                risk_band = "KEMUNGKINAN RETUR TINGGI"
                 risk_color = "#B8323A"
                 interpretation = (
-                    "The model estimates a high likelihood of return. Treat this as a priority "
-                    "for review while retaining normal customer and fulfilment safeguards."
+                    "Model memperkirakan kemungkinan retur tinggi. Jadikan hasil ini prioritas "
+                    "untuk ditinjau, dengan tetap mengikuti prosedur layanan dan pemenuhan pesanan."
                 )
                 recommended_action = (
-                    "Prioritise a manual check of address, product, payment, and delivery "
-                    "information. Consider proactive customer contact where operationally appropriate."
+                    "Periksa kembali alamat, produk, pembayaran, dan informasi pengiriman. "
+                    "Hubungi pelanggan secara proaktif jika sesuai dengan prosedur operasional."
                 )
 
             if prediction == 1:
-                decision_label = "RETURN PREDICTED"
+                decision_label = "DIPREDIKSI RETUR"
                 decision_color = "#B8323A"
                 decision_background = "#FFF1F0"
                 decision_explanation = (
-                    "The model's predicted class is Return because the estimated return "
-                    "probability is at least the default 50% decision threshold."
+                    "Model mengklasifikasikan pesanan sebagai berpotensi retur karena probabilitas retur "
+                    "mencapai atau melebihi ambang keputusan 50%."
                 )
             else:
-                decision_label = "NO RETURN PREDICTED"
+                decision_label = "DIPREDIKSI TIDAK RETUR"
                 decision_color = "#13795B"
                 decision_background = "#EAF7F1"
                 decision_explanation = (
-                    "The model's predicted class is No Return because the estimated return "
-                    "probability is below the default 50% decision threshold."
+                    "Model mengklasifikasikan pesanan sebagai tidak retur karena probabilitas retur "
+                    "berada di bawah ambang keputusan 50%."
                 )
 
             result_left, result_right = st.columns([1.05, 0.95], gap="large")
@@ -863,7 +956,7 @@ def prediction_form():
                         margin:4px 0 14px 0;">
                         <div style="font-size:12px;font-weight:800;letter-spacing:.12em;
                                     color:{decision_color};margin-bottom:8px;">
-                            MODEL DECISION
+                            KEPUTUSAN MODEL
                         </div>
                         <div style="font-size:25px;font-weight:800;color:#17324A;
                                     line-height:1.2;">
@@ -881,12 +974,12 @@ def prediction_form():
                 metric_return, metric_no_return = st.columns(2)
                 with metric_return:
                     st.metric(
-                        "Return probability",
+                        "Probabilitas retur",
                         f"{return_probability:.2%}"
                     )
                 with metric_no_return:
                     st.metric(
-                        "No-return probability",
+                        "Probabilitas tidak retur",
                         f"{no_return_probability:.2%}"
                     )
 
@@ -895,7 +988,7 @@ def prediction_form():
                     <div style="background:#FFFFFF;border:1px solid #E2EAF0;
                                 border-radius:12px;padding:15px 17px;margin-top:8px;">
                         <div style="font-size:11px;font-weight:800;letter-spacing:.1em;
-                                    color:#718096;">PROBABILITY INTERPRETATION</div>
+                                    color:#718096;">INTERPRETASI PROBABILITAS</div>
                         <div style="font-size:16px;font-weight:800;color:{risk_color};
                                     margin-top:6px;">{risk_band}</div>
                         <div style="font-size:14px;line-height:1.65;color:#425466;
@@ -906,21 +999,21 @@ def prediction_form():
                 )
 
             with result_right:
-                st.markdown("### Probability distribution")
+                st.markdown("### Distribusi probabilitas")
                 probability_df = pd.DataFrame({
-                    "Outcome": ["No Return", "Return"],
-                    "Probability": [no_return_probability, return_probability]
+                    "Hasil": ["Tidak retur", "Retur"],
+                    "Probabilitas": [no_return_probability, return_probability]
                 })
 
                 fig = px.pie(
                     probability_df,
-                    names="Outcome",
-                    values="Probability",
+                    names="Hasil",
+                    values="Probabilitas",
                     hole=0.62,
-                    color="Outcome",
+                    color="Hasil",
                     color_discrete_map={
-                        "No Return": "#1D5F83",
-                        "Return": "#21A99A"
+                        "Tidak retur": "#1D5F83",
+                        "Retur": "#21A99A"
                     }
                 )
                 fig.update_traces(
@@ -949,21 +1042,21 @@ def prediction_form():
                     <div style="background:#FFFFFF;border:1px solid #E2EAF0;
                                 border-radius:12px;padding:14px 16px;">
                         <div style="font-size:12px;font-weight:800;color:#17324A;
-                                    margin-bottom:7px;">How to read this result</div>
+                                    margin-bottom:7px;">Cara membaca hasil</div>
                         <div style="font-size:13px;line-height:1.6;color:#526579;">
-                            The model selects the class with the higher estimated probability.
-                            This application uses a 50% decision threshold for the binary
-                            classification shown here.
+                            Model memilih kategori dengan probabilitas estimasi yang lebih tinggi.
+                            Klasifikasi dua kategori pada aplikasi ini menggunakan ambang keputusan 50%.
+                            Probabilitas merupakan estimasi model, bukan jaminan hasil aktual.
                         </div>
                     </div>
                     """,
                     unsafe_allow_html=True
                 )
 
-            st.markdown("### Recommended operational action")
+            st.markdown("### Rekomendasi tindakan operasional")
             st.info(recommended_action)
 
-            with st.expander("View order information used for this prediction"):
+            with st.expander("Lihat informasi pesanan yang digunakan dalam prediksi"):
                 summary_fields = [
                     "customer_city", "product_weight_kg", "customer_segment",
                     "order_priority", "package_size", "product_category",
@@ -977,22 +1070,43 @@ def prediction_form():
                     field for field in summary_fields if field in raw_data.columns
                 ]
                 summary = raw_data[available_summary_fields].iloc[0].to_frame(
-                    name="Input value"
+                    name="Nilai input"
                 )
-                summary.index.name = "Order attribute"
+                summary.index.name = "Atribut pesanan"
+                summary.index = [
+                    {
+                        "customer_city": "Kota pelanggan",
+                        "product_weight_kg": "Berat produk (kg)",
+                        "customer_segment": "Segmen pelanggan",
+                        "order_priority": "Prioritas pesanan",
+                        "package_size": "Ukuran paket",
+                        "product_category": "Kategori produk",
+                        "account_age_months": "Usia akun (bulan)",
+                        "order_value_band": "Rentang nilai pesanan",
+                        "payment_method": "Metode pembayaran",
+                        "promised_delivery_days": "Estimasi waktu pengiriman (hari)",
+                        "order_date": "Tanggal pesanan",
+                        "shipping_method": "Metode pengiriman",
+                        "order_amount_hike_pct": "Kenaikan nilai pesanan (%)",
+                        "locker_distance_km": "Jarak ke loker (km)",
+                        "preferred_contact_channel": "Saluran komunikasi pilihan",
+                        "estimated_monthly_spend_usd": "Estimasi belanja bulanan (USD)",
+                        "origin_zone_code": "Kode zona asal pengiriman"
+                    }.get(field, field) for field in summary.index
+                ]
                 st.dataframe(summary, use_container_width=True)
 
             st.caption(
-                "Important: probabilities are model estimates, not guarantees or measures "
-                "of model confidence. The probability bands above are explanatory guidance "
-                "only; they are not separately calibrated risk categories. A prediction should "
-                "be considered alongside operational context."
+                "Penting: probabilitas merupakan estimasi model, bukan jaminan atau ukuran "
+                "tingkat keyakinan model. Kategori probabilitas di atas hanya merupakan panduan penjelasan "
+                "dan bukan kategori risiko yang dikalibrasi secara terpisah. Hasil prediksi perlu "
+                "dipertimbangkan bersama kondisi operasional."
             )
 
         except Exception as e:
 
             st.error(
-                f"Prediction error: {e}"
+                f"Prediksi gagal diproses: {e}"
             )
 
 # ============================================================
@@ -1002,7 +1116,7 @@ def prediction_form():
 if page == "Return Prediction":
 
     st.caption(
-        "Complete the order profile below to calculate the model-estimated probability of a return."
+        "Lengkapi informasi pesanan untuk menghitung estimasi probabilitas retur dari model."
     )
 
     prediction_form()
@@ -1013,14 +1127,14 @@ if page == "Return Prediction":
 
 if page == "Batch Prediction":
 
-    st.subheader("Assess multiple orders")
+    st.subheader("Prediksi beberapa pesanan sekaligus")
 
     st.write(
-        "Upload a CSV containing the required order features. The application will validate the columns, score each record, and prepare a downloadable results file."
+        "Unggah file CSV yang berisi fitur pesanan. Aplikasi akan memeriksa kolom, memproses setiap baris, dan menyiapkan file hasil yang dapat diunduh."
     )
 
     uploaded_file = st.file_uploader(
-        "Upload order data (CSV)",
+        "Unggah data pesanan (CSV)",
         type=["csv"]
     )
 
@@ -1030,14 +1144,14 @@ if page == "Batch Prediction":
 
             batch_data = pd.read_csv(uploaded_file)
 
-            st.write("Uploaded Data")
+            st.write("Pratinjau data yang diunggah")
 
             st.dataframe(
                 batch_data.head(),
                 use_container_width=True
             )
 
-            if st.button("Run batch prediction"):
+            if st.button("Jalankan prediksi massal"):
 
                 missing_columns = [
                     col for col in input_features
@@ -1046,8 +1160,12 @@ if page == "Batch Prediction":
 
                 if missing_columns:
 
+                    missing_labels = [
+                        FEATURE_LABELS_ID.get(col, col) for col in missing_columns
+                    ]
                     st.error(
-                        f"Missing required columns: {missing_columns}"
+                        f"Kolom wajib belum tersedia pada file CSV: {missing_labels}. "
+                        "Pastikan nama kolom pada file sesuai dengan template dataset/model."
                     )
 
                     st.stop()
@@ -1067,17 +1185,17 @@ if page == "Batch Prediction":
 
                 results = batch_data.copy()
 
-                results["Prediction"] = predictions
+                results["Hasil Prediksi (Kode)"] = predictions
 
-                results["Prediction Label"] = [
-                    "Return" if value == 1 else "No Return"
+                results["Kategori Prediksi"] = [
+                    "Retur" if value == 1 else "Tidak retur"
                     for value in predictions
                 ]
 
-                results["Return Probability"] = probabilities
+                results["Probabilitas Retur (%)"] = probabilities * 100
 
                 st.success(
-                    f"Prediction completed successfully for {len(results):,} orders."
+                    f"Prediksi berhasil diproses untuk {len(results):,} pesanan."
                 )
 
                 st.dataframe(
@@ -1090,16 +1208,16 @@ if page == "Batch Prediction":
                 ).encode("utf-8")
 
                 st.download_button(
-                    "Download prediction results",
+                    "Unduh hasil prediksi",
                     csv,
-                    "return_prediction_results.csv",
+                    "hasil_prediksi_retur.csv",
                     "text/csv"
                 )
 
         except Exception as e:
 
             st.error(
-                f"Batch prediction error: {e}"
+                f"Prediksi massal gagal diproses: {e}"
             )
 
 # ============================================================
@@ -1108,16 +1226,16 @@ if page == "Batch Prediction":
 
 if page == "Model Insights":
 
-    st.subheader("Evaluation summary")
+    st.subheader("Ringkasan evaluasi model")
 
     metrics_df = pd.DataFrame({
-        "Metric": [
-            "Accuracy",
-            "Precision",
+        "Metrik": [
+            "Akurasi",
+            "Presisi",
             "Recall",
-            "F1-Score"
+            "Skor F1"
         ],
-        "Value": [
+        "Nilai": [
             performance["accuracy"],
             performance["precision"],
             performance["recall"],
@@ -1131,23 +1249,29 @@ if page == "Model Insights":
         hide_index=True
     )
 
-    st.subheader("Most influential input features")
+    st.subheader("Fitur input paling berpengaruh")
 
     importance_sorted = feature_importance.sort_values(
         "Importance Mean",
         ascending=False
+    ).copy()
+    importance_sorted["Nama fitur"] = importance_sorted["Feature"].map(
+        lambda value: FEATURE_LABELS_ID.get(value, value)
     )
 
     fig = px.bar(
         importance_sorted,
         x="Importance Mean",
-        y="Feature",
+        y="Nama fitur",
         orientation="h",
         color="Importance Mean",
         color_continuous_scale="Teal"
     )
 
     fig.update_layout(
+        xaxis_title="Nilai kepentingan fitur",
+        yaxis_title="Fitur",
+        coloraxis_colorbar_title="Kepentingan",
         yaxis={"categoryorder": "total ascending"},
         plot_bgcolor="white"
     )
@@ -1163,38 +1287,38 @@ if page == "Model Insights":
 
 if page == "Model Information":
 
-    st.subheader("Model specification")
+    st.subheader("Spesifikasi model")
 
     st.markdown("""
-    ### E-Commerce Return Prediction System
+    ### Sistem Prediksi Retur E-Commerce
 
-    This application estimates the likelihood that an e-commerce order will be returned using customer, product, order, and delivery attributes. It is designed as an analytical decision-support tool, not as a guarantee of customer behavior.
+    Aplikasi ini memperkirakan kemungkinan pesanan e-commerce mengalami retur berdasarkan informasi pelanggan, produk, pesanan, dan pengiriman. Aplikasi berfungsi sebagai alat bantu analisis dan pengambilan keputusan, bukan sebagai jaminan perilaku pelanggan.
 
-    **Final algorithm:** Voting Classifier
+    **Algoritma akhir:** Voting Classifier
 
-    **Training scenario:** Hyperparameter Tuning
+    **Skenario pelatihan:** Hyperparameter Tuning
 
-    **Base learners:**
+    **Algoritma penyusun:**
     - Logistic Regression
     - K-Nearest Neighbors
     - Decision Tree
 
-    **Preprocessing workflow:**
-    - Data Cleaning
-    - Missing Value Imputation
-    - IQR Outlier Capping
-    - Standard Scaling
+    **Alur prapemrosesan:**
+    - Pembersihan data
+    - Imputasi nilai yang hilang
+    - Penanganan pencilan menggunakan IQR
+    - Standardisasi fitur numerik
     - One-Hot Encoding
     - Random Oversampling
 
-    **Evaluation metrics:**
-    - Accuracy
-    - Precision
+    **Metrik evaluasi:**
+    - Akurasi
+    - Presisi
     - Recall
-    - F1-Score
+    - Skor F1
     """)
 
-    st.info(f"The deployed model expects {len(input_features)} input features. Predictions should be interpreted as estimates and should not be used as the sole basis for customer-level decisions.")
+    st.info(f"Model yang diterapkan menggunakan {len(input_features)} fitur input. Hasil prediksi merupakan estimasi dan tidak boleh menjadi satu-satunya dasar pengambilan keputusan terhadap pelanggan.")
 
 # ============================================================
 # 13. FOOTER
@@ -1202,4 +1326,4 @@ if page == "Model Information":
 
 st.divider()
 
-st.markdown('<div class="footer">RETURN INTELLIGENCE · E-COMMERCE RETURN PREDICTION SYSTEM<br>Machine Learning Capstone Project · Version 1.0.0</div>', unsafe_allow_html=True)
+st.markdown('<div class="footer">RETURN INTELLIGENCE · SISTEM PREDIKSI RETUR E-COMMERCE<br>Proyek Capstone Machine Learning · Versi 1.0.0</div>', unsafe_allow_html=True)
