@@ -1,7 +1,107 @@
+# ============================================================
+# PYTHON
+# ============================================================
+
 __pycache__/
-*.pyc
-.ipynb_checkpoints/
+*.py[cod]
+*$py.class
+*.so
+
+# ============================================================
+# ENVIRONMENT AND SECRETS
+# ============================================================
+
 .env
+.env.*
+!.env.example
+.envrc
+
 .venv/
 venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+.streamlit/secrets.toml
+
+# ============================================================
+# NOTEBOOKS AND TEMPORARY FILES
+# ============================================================
+
+.ipynb_checkpoints/
+.ipython/
+tempCodeRunnerFile.py
+
+# ============================================================
+# PYTHON BUILD AND DISTRIBUTION
+# ============================================================
+
+build/
+dist/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+*.egg-info/
+*.egg
+wheels/
+pip-wheel-metadata/
+MANIFEST
+
+# ============================================================
+# TESTING AND COVERAGE
+# ============================================================
+
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+nosetests.xml
+.hypothesis/
+
+# ============================================================
+# IDE AND EDITOR
+# ============================================================
+
+.idea/
+.vscode/
+
+# ============================================================
+# OPERATING SYSTEM
+# ============================================================
+
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# APPLICATION CACHE
+# ============================================================
+
+.cache/
+.mypy_cache/
+.ruff_cache/
+
+# ============================================================
+# DATABASE AND LOGS
+# ============================================================
+
+*.log
+*.sqlite3
+*.sqlite3-journal
+
+# ============================================================
+# KEEP PROJECT DEPLOYMENT FILES TRACKED
+# ============================================================
+
+# Do not ignore:
+# Model/best_return_prediction_model.pkl
+# app.py
+# requirements.txt
+# custom_transformers.py
+# assets/
+# docs/
