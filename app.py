@@ -774,58 +774,219 @@ def prediction_form():
             return_probability = float(probability[1])
 
             st.markdown("---")
+            st.markdown("## Prediction assessment")
+            st.caption(
+                "The result below combines the model's predicted class with the probability "
+                "estimated for each outcome."
+            )
 
-            st.subheader("Prediction result")
+            no_return_probability = float(probability[0])
+            return_probability = float(probability[1])
 
-            r1, r2 = st.columns(2)
+            # Probability bands are descriptive guidance for users, not model confidence
+            # scores and not separately calibrated business-risk categories.
+            if return_probability < 0.30:
+                risk_band = "LOWER RETURN LIKELIHOOD"
+                risk_color = "#13856D"
+                interpretation = (
+                    "The model estimates a relatively low likelihood of return. "
+                    "The predicted class is consistent with the probability being below 50%."
+                )
+                recommended_action = (
+                    "Continue the standard order-fulfilment process. Apply normal delivery "
+                    "monitoring and retain the usual customer-service procedures."
+                )
+            elif return_probability < 0.60:
+                risk_band = "MODERATE RETURN LIKELIHOOD"
+                risk_color = "#B7791F"
+                interpretation = (
+                    "The estimated return probability is not negligible, but it remains below "
+                    "or close to the model's 50% classification threshold. Review the order "
+                    "details before taking any exceptional action."
+                )
+                recommended_action = (
+                    "Consider routine follow-up on delivery progress and check that order, "
+                    "payment, and delivery details are accurate. Avoid automatically delaying "
+                    "or cancelling the order."
+                )
+            elif return_probability < 0.80:
+                risk_band = "ELEVATED RETURN LIKELIHOOD"
+                risk_color = "#C05621"
+                interpretation = (
+                    "The model estimates a higher likelihood of return. This is a useful "
+                    "screening signal for prioritising an operational review, not a certainty."
+                )
+                recommended_action = (
+                    "Prioritise a manual review of the order details. Where appropriate, "
+                    "confirm delivery information and provide proactive customer support."
+                )
+            else:
+                risk_band = "HIGH RETURN LIKELIHOOD"
+                risk_color = "#B8323A"
+                interpretation = (
+                    "The model estimates a high likelihood of return. Treat this as a priority "
+                    "for review while retaining normal customer and fulfilment safeguards."
+                )
+                recommended_action = (
+                    "Prioritise a manual check of address, product, payment, and delivery "
+                    "information. Consider proactive customer contact where operationally appropriate."
+                )
 
-            with r1:
+            if prediction == 1:
+                decision_label = "RETURN PREDICTED"
+                decision_color = "#B8323A"
+                decision_background = "#FFF1F0"
+                decision_explanation = (
+                    "The model's predicted class is Return because the estimated return "
+                    "probability is at least the default 50% decision threshold."
+                )
+            else:
+                decision_label = "NO RETURN PREDICTED"
+                decision_color = "#13795B"
+                decision_background = "#EAF7F1"
+                decision_explanation = (
+                    "The model's predicted class is No Return because the estimated return "
+                    "probability is below the default 50% decision threshold."
+                )
 
-                if prediction == 1:
+            result_left, result_right = st.columns([1.05, 0.95], gap="large")
 
-                    st.error("RETURN PREDICTED")
+            with result_left:
+                st.markdown(
+                    f"""
+                    <div style="
+                        background:{decision_background};
+                        border:1px solid {decision_color}33;
+                        border-left:6px solid {decision_color};
+                        border-radius:14px;
+                        padding:20px 22px;
+                        margin:4px 0 14px 0;">
+                        <div style="font-size:12px;font-weight:800;letter-spacing:.12em;
+                                    color:{decision_color};margin-bottom:8px;">
+                            MODEL DECISION
+                        </div>
+                        <div style="font-size:25px;font-weight:800;color:#17324A;
+                                    line-height:1.2;">
+                            {decision_label}
+                        </div>
+                        <div style="font-size:14px;line-height:1.6;color:#425466;
+                                    margin-top:9px;">
+                            {decision_explanation}
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
 
+                metric_return, metric_no_return = st.columns(2)
+                with metric_return:
                     st.metric(
                         "Return probability",
                         f"{return_probability:.2%}"
                     )
-
-                else:
-
-                    st.success("NO RETURN PREDICTED")
-
+                with metric_no_return:
                     st.metric(
-                        "Return probability",
-                        f"{return_probability:.2%}"
+                        "No-return probability",
+                        f"{no_return_probability:.2%}"
                     )
 
-            with r2:
+                st.markdown(
+                    f"""
+                    <div style="background:#FFFFFF;border:1px solid #E2EAF0;
+                                border-radius:12px;padding:15px 17px;margin-top:8px;">
+                        <div style="font-size:11px;font-weight:800;letter-spacing:.1em;
+                                    color:#718096;">PROBABILITY INTERPRETATION</div>
+                        <div style="font-size:16px;font-weight:800;color:{risk_color};
+                                    margin-top:6px;">{risk_band}</div>
+                        <div style="font-size:14px;line-height:1.65;color:#425466;
+                                    margin-top:7px;">{interpretation}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
 
-                st.markdown("### Probability Distribution")
-
+            with result_right:
+                st.markdown("### Probability distribution")
                 probability_df = pd.DataFrame({
-                    "Class": [
-                        "Tidak Retur",
-                        "Retur"
-                    ],
-                    "Probability": probability
+                    "Outcome": ["No Return", "Return"],
+                    "Probability": [no_return_probability, return_probability]
                 })
 
                 fig = px.pie(
                     probability_df,
-                    names="Class",
+                    names="Outcome",
                     values="Probability",
-                    hole=0.55
+                    hole=0.62,
+                    color="Outcome",
+                    color_discrete_map={
+                        "No Return": "#1D5F83",
+                        "Return": "#21A99A"
+                    }
                 )
-
+                fig.update_traces(
+                    textposition="inside",
+                    texttemplate="%{percent:.1%}",
+                    hovertemplate="%{label}: %{percent:.2%}<extra></extra>",
+                    sort=False
+                )
+                fig.update_layout(
+                    height=300,
+                    margin=dict(l=10, r=10, t=15, b=10),
+                    showlegend=True,
+                    legend=dict(orientation="h", y=-0.08, x=0.5, xanchor="center"),
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(0,0,0,0)",
+                    font=dict(family="DM Sans", color="#425466")
+                )
                 st.plotly_chart(
                     fig,
-                    use_container_width=True
+                    use_container_width=True,
+                    config={"displayModeBar": False}
                 )
 
+                st.markdown(
+                    """
+                    <div style="background:#FFFFFF;border:1px solid #E2EAF0;
+                                border-radius:12px;padding:14px 16px;">
+                        <div style="font-size:12px;font-weight:800;color:#17324A;
+                                    margin-bottom:7px;">How to read this result</div>
+                        <div style="font-size:13px;line-height:1.6;color:#526579;">
+                            The model selects the class with the higher estimated probability.
+                            This application uses a 50% decision threshold for the binary
+                            classification shown here.
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+
+            st.markdown("### Recommended operational action")
+            st.info(recommended_action)
+
+            with st.expander("View order information used for this prediction"):
+                summary_fields = [
+                    "customer_city", "product_weight_kg", "customer_segment",
+                    "order_priority", "package_size", "product_category",
+                    "account_age_months", "order_value_band", "payment_method",
+                    "promised_delivery_days", "order_date", "shipping_method",
+                    "order_amount_hike_pct", "locker_distance_km",
+                    "preferred_contact_channel", "estimated_monthly_spend_usd",
+                    "origin_zone_code"
+                ]
+                available_summary_fields = [
+                    field for field in summary_fields if field in raw_data.columns
+                ]
+                summary = raw_data[available_summary_fields].iloc[0].to_frame(
+                    name="Input value"
+                )
+                summary.index.name = "Order attribute"
+                st.dataframe(summary, use_container_width=True)
+
             st.caption(
-                "Prediksi merupakan estimasi model, "
-                "bukan kepastian bahwa pesanan akan diretur."
+                "Important: probabilities are model estimates, not guarantees or measures "
+                "of model confidence. The probability bands above are explanatory guidance "
+                "only; they are not separately calibrated risk categories. A prediction should "
+                "be considered alongside operational context."
             )
 
         except Exception as e:
