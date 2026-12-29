@@ -32,7 +32,7 @@ st.markdown("""
 html,body,[class*="css"]{font-family:'DM Sans',sans-serif}
 .stApp{background:var(--canvas);color:var(--ink)}
 [data-testid="stHeader"]{background:rgba(244,247,250,.92)}
-.block-container{max-width:1480px;padding-top:2rem;padding-bottom:3rem}
+.block-container{max-width:1480px;padding-top:3.25rem;padding-bottom:3.5rem}
 h1,h2,h3,h4{font-family:'Manrope',sans-serif!important;color:var(--navy)!important;letter-spacing:-.035em}
 h1{font-size:2.15rem!important;font-weight:800!important}h2{font-size:1.55rem!important;font-weight:750!important}h3{font-size:1.12rem!important;font-weight:750!important}
 p,label,li{color:#425466}
@@ -43,28 +43,55 @@ section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"]{color:#EAF2
 .brand-lockup{display:flex;align-items:center;gap:11px;padding:7px 2px 24px;border-bottom:1px solid rgba(255,255,255,.15)}
 .brand-symbol{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#20B6A8,#087D83);color:#fff;font-family:'Manrope',sans-serif;font-size:14px;font-weight:800;letter-spacing:-.04em;box-shadow:0 7px 18px rgba(0,0,0,.18)}
 .brand-copy{min-width:0}
-.brand-name{color:#F7FBFD;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;letter-spacing:.045em;white-space:nowrap}
-.brand-caption{color:#9DB3C4;font-size:10px;margin-top:4px;white-space:nowrap}
-.sidebar-section-label{color:#8FA8BA;font-size:10px;font-weight:800;letter-spacing:.14em;margin:23px 0 9px}
-section[data-testid="stSidebar"] div[role="radiogroup"]{gap:7px}
-section[data-testid="stSidebar"] div[role="radiogroup"] label{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:10px 11px;min-height:42px;transition:all .18s ease}
-section[data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.14)}
-section[data-testid="stSidebar"] div[role="radiogroup"] label p{color:#DCE8F0!important;font-weight:600;font-size:12px}
-section[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"]{background:linear-gradient(90deg,rgba(15,157,145,.28),rgba(15,157,145,.10));border:1px solid rgba(75,220,204,.35);box-shadow:inset 3px 0 0 #27C2B2}
-section[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"] p{color:#fff!important}
+.brand-name{color:#F7FBFD;font-family:'Manrope',sans-serif;font-size:14px;font-weight:800;letter-spacing:.045em;white-space:nowrap}
+.brand-caption{color:#9DB3C4;font-size:12px;margin-top:5px;white-space:nowrap}
+.sidebar-section-label{color:#8FA8BA;font-size:12px;font-weight:800;letter-spacing:.14em;margin:23px 0 9px}
+/* Independent sidebar scrolling for shorter screens. */
+section[data-testid="stSidebar"]>div,
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"]{
+    height:100vh!important; max-height:100vh!important;
+    overflow-y:auto!important; overflow-x:hidden!important;
+    scrollbar-width:thin; scrollbar-color:rgba(190,211,224,.42) transparent;
+}
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"]::-webkit-scrollbar{width:6px}
+section[data-testid="stSidebar"] [data-testid="stSidebarContent"]::-webkit-scrollbar-thumb{background:rgba(190,211,224,.38);border-radius:8px}
+
+/* Clean text-only navigation buttons. */
+section[data-testid="stSidebar"] [data-testid="stButton"]{margin:0 0 8px 0}
+section[data-testid="stSidebar"] [data-testid="stButton"] button{
+    min-height:48px; justify-content:flex-start; text-align:left;
+    padding:10px 14px; border-radius:11px;
+    font-size:14px!important; font-weight:700!important;
+}
+section[data-testid="stSidebar"] [data-testid="stButton"] button p{
+    font-size:14px!important; font-weight:700!important;
+}
+section[data-testid="stSidebar"] [data-testid="stButton"] button[kind="secondary"]{
+    color:#DCE8F0!important; background:rgba(255,255,255,.045)!important;
+    border:1px solid rgba(255,255,255,.10)!important;
+}
+section[data-testid="stSidebar"] [data-testid="stButton"] button[kind="secondary"]:hover{
+    color:#fff!important; background:rgba(255,255,255,.11)!important;
+    border-color:rgba(255,255,255,.2)!important;
+}
+section[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"]{
+    color:#fff!important; background:rgba(15,157,145,.28)!important;
+    border:1px solid rgba(75,220,204,.38)!important;
+    box-shadow:inset 3px 0 0 #27C2B2;
+}
 .nav-context{margin-top:20px;padding:13px 13px 14px;border-radius:12px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09)}
-.nav-context-label{font-size:9px;letter-spacing:.13em;font-weight:800;color:#83B9BC}
-.nav-context-title{font-family:'Manrope',sans-serif;font-size:13px;font-weight:800;color:#fff;margin:6px 0 4px}
-.nav-context-copy{font-size:10px;line-height:1.55;color:#AFC2D0}
+.nav-context-label{font-size:11px;letter-spacing:.13em;font-weight:800;color:#83B9BC}
+.nav-context-title{font-family:'Manrope',sans-serif;font-size:15px;font-weight:800;color:#fff;margin:6px 0 4px}
+.nav-context-copy{font-size:12px;line-height:1.6;color:#AFC2D0}
 .sidebar-system{margin-top:24px;padding:15px 2px 0;border-top:1px solid rgba(255,255,255,.15)}
-.system-heading{font-size:9px;letter-spacing:.12em;font-weight:800;color:#9DB3C4;display:flex;justify-content:space-between;align-items:center}
-.system-live{font-size:9px;color:#6FE0C8;letter-spacing:.04em}
-.system-model{font-size:12px;color:#F1F6F9;font-weight:700;margin-top:11px}
-.system-meta,.system-version{font-size:10px;color:#9DB3C4;margin-top:4px}
-.page-heading{padding:3px 0 19px;margin-bottom:8px;border-bottom:1px solid #E3EAF0}
-.page-eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;color:#0F928A;margin-bottom:7px}
-.page-title{font-family:'Manrope',sans-serif;font-size:31px;font-weight:800;line-height:1.15;color:#10243A;letter-spacing:-.045em}
-.page-description{font-size:13px;color:#718096;margin-top:8px;max-width:850px;line-height:1.6}
+.system-heading{font-size:11px;letter-spacing:.12em;font-weight:800;color:#9DB3C4;display:flex;justify-content:space-between;align-items:center}
+.system-live{font-size:10px;color:#6FE0C8;letter-spacing:.04em}
+.system-model{font-size:14px;color:#F1F6F9;font-weight:700;margin-top:11px}
+.system-meta,.system-version{font-size:12px;color:#9DB3C4;margin-top:4px}
+.page-heading{padding:10px 0 22px;margin:0 0 14px;border-bottom:1px solid #E3EAF0}
+.page-eyebrow{font-size:12px;font-weight:800;letter-spacing:.15em;color:#0F928A;margin-bottom:9px}
+.page-title{font-family:'Manrope',sans-serif;font-size:36px;font-weight:800;line-height:1.2;color:#10243A;letter-spacing:-.045em}
+.page-description{font-size:15px;color:#718096;margin-top:10px;max-width:900px;line-height:1.65}
 
 .metric-card{background:#fff;padding:20px;border-radius:15px;border:1px solid var(--line);box-shadow:0 5px 18px rgba(22,45,66,.04);min-height:126px}
 .metric-label{color:#718096;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
@@ -86,7 +113,7 @@ div[data-testid="stAlert"]{border-radius:11px}
 .info-strip{padding:13px 15px;border-radius:11px;background:#EAF5F7;border:1px solid #D8EAED;color:#355B69;font-size:12px}
 .footer{text-align:center;color:#91A0AE;font-size:10px;padding:20px 0 0;letter-spacing:.03em}
 hr{border-color:var(--line)}
-@media(max-width:800px){.block-container{padding:1rem}.hero-title{font-size:21px}.metric-value{font-size:24px}.page-title{font-size:25px}.brand-name{font-size:10px}}
+@media(max-width:800px){.block-container{padding:1rem}.hero-title{font-size:21px}.metric-value{font-size:24px}.page-title{font-size:29px}.brand-name{font-size:12px}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -292,11 +319,11 @@ except Exception as e:
 # ============================================================
 
 NAV_ITEMS = {
-    "▦  Overview": "Dashboard",
-    "◉  Single prediction": "Return Prediction",
-    "⇧  Batch prediction": "Batch Prediction",
-    "▤  Model performance": "Model Insights",
-    "ⓘ  Model details": "Model Information",
+    "Overview": "Dashboard",
+    "Single prediction": "Return Prediction",
+    "Batch prediction": "Batch Prediction",
+    "Model performance": "Model Insights",
+    "Model details": "Model Information",
 }
 
 NAV_DESCRIPTIONS = {
@@ -349,12 +376,21 @@ st.sidebar.markdown(
     unsafe_allow_html=True
 )
 
-selected_nav = st.sidebar.radio(
-    "Navigate",
-    list(NAV_ITEMS.keys()),
-    label_visibility="collapsed"
-)
-page = NAV_ITEMS[selected_nav]
+# Text-only navigation buttons: no decorative icons or radio controls.
+if "active_page" not in st.session_state:
+    st.session_state.active_page = "Dashboard"
+
+for nav_label, target_page in NAV_ITEMS.items():
+    if st.sidebar.button(
+        nav_label,
+        key=f"nav_{target_page.lower().replace(' ', '_')}",
+        use_container_width=True,
+        type="primary" if st.session_state.active_page == target_page else "secondary"
+    ):
+        st.session_state.active_page = target_page
+        st.rerun()
+
+page = st.session_state.active_page
 
 st.sidebar.markdown(
     f'''
