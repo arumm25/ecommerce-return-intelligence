@@ -1,0 +1,65 @@
+{
+    "class_name": "IQRCapping",
+    "factor": 1.5,
+    "q1": [
+        0.32,
+        4.0,
+        4.0,
+        13.7,
+        2.21,
+        210.9,
+        3.0,
+        1.0
+    ],
+    "q3": [
+        2.72,
+        16.0,
+        11.0,
+        18.8,
+        4.93,
+        501.725,
+        10.0,
+        5.0
+    ],
+    "iqr": [
+        2.4000000000000004,
+        12.0,
+        7.0,
+        5.100000000000001,
+        2.7199999999999998,
+        290.82500000000005,
+        7.0,
+        4.0
+    ],
+    "lower_bound": [
+        0.0,
+        0.0,
+        0.0,
+        6.049999999999997,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+    ],
+    "upper_bound": [
+        6.32,
+        34.0,
+        21.5,
+        26.450000000000003,
+        9.01,
+        937.9625000000001,
+        20.5,
+        11.0
+    ],
+    "features": [
+        "product_weight_kg",
+        "account_age_months",
+        "promised_delivery_days",
+        "order_amount_hike_pct",
+        "locker_distance_km",
+        "estimated_monthly_spend_usd",
+        "order_month",
+        "order_dayofweek"
+    ],
+    "validation": "PASSED"
+}

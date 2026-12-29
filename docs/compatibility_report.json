@@ -1,0 +1,80 @@
+{
+    "python_version": "3.13.18 (main, Oct 26 2026, 15:28:15) [GCC 13.3.0]",
+    "python_deployment_target": "3.13",
+    "package_versions": {
+        "streamlit": null,
+        "pandas": "2.2.3",
+        "numpy": "2.4.6",
+        "scikit-learn": "1.6.1",
+        "imbalanced-learn": "0.14.2",
+        "plotly": "5.24.1",
+        "scipy": "1.16.3",
+        "joblib": "1.6.0"
+    },
+    "pipeline_steps": {
+        "cleaning": "FunctionTransformer",
+        "transformation": "ColumnTransformer",
+        "oversampling": "RandomOverSampler",
+        "model": "VotingClassifier"
+    },
+    "custom_transformer": {
+        "class_name": "IQRCapping",
+        "module": "__main__",
+        "source_available": false,
+        "attributes": {
+            "factor": 1.5,
+            "q1_": [
+                0.32,
+                4.0,
+                4.0,
+                13.7,
+                2.21,
+                210.9,
+                3.0,
+                1.0
+            ],
+            "q3_": [
+                2.72,
+                16.0,
+                11.0,
+                18.8,
+                4.93,
+                501.725,
+                10.0,
+                5.0
+            ],
+            "iqr_": [
+                2.4000000000000004,
+                12.0,
+                7.0,
+                5.100000000000001,
+                2.7199999999999998,
+                290.82500000000005,
+                7.0,
+                4.0
+            ],
+            "lower_bound_": [
+                0.0,
+                0.0,
+                0.0,
+                6.049999999999997,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+            ],
+            "upper_bound_": [
+                6.32,
+                34.0,
+                21.5,
+                26.450000000000003,
+                9.01,
+                937.9625000000001,
+                20.5,
+                11.0
+            ]
+        }
+    },
+    "requirements_file": "/content/drive/MyDrive/Capstone_Bimbingan_Karir/Deployment_Ecommerce_Retur/Application/requirements.txt",
+    "python_version_file": "/content/drive/MyDrive/Capstone_Bimbingan_Karir/Deployment_Ecommerce_Retur/Application/.python-version"
+}

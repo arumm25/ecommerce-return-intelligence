@@ -1,0 +1,8 @@
+{
+    "repository": "arumm25/ecommerce-return-intelligence",
+    "project": "Return Intelligence",
+    "model": "Voting Classifier",
+    "scenario": "Hyperparameter Tuning",
+    "deployment": "Streamlit Community Cloud",
+    "model_file": "Model/best_return_prediction_model.pkl"
+}

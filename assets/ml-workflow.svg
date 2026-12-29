@@ -1,0 +1,85 @@
+<svg width="1200" height="500" viewBox="0 0 1200 500"
+xmlns="http://www.w3.org/2000/svg">
+
+<rect width="1200" height="500" rx="20" fill="#F8FAFC"/>
+
+<text x="600" y="55" text-anchor="middle"
+font-family="Arial" font-size="27"
+font-weight="bold" fill="#172B4D">
+MACHINE LEARNING WORKFLOW
+</text>
+
+<text x="600" y="85" text-anchor="middle"
+font-family="Arial" font-size="15"
+fill="#64748B">
+End-to-end e-commerce return prediction pipeline
+</text>
+
+<defs>
+<marker id="arrow" markerWidth="10" markerHeight="10"
+refX="8" refY="3" orient="auto">
+<path d="M0 0 L0 6 L9 3 z" fill="#64748B"/>
+</marker>
+</defs>
+
+<g font-family="Arial" text-anchor="middle">
+
+<rect x="65" y="145" width="220" height="85"
+rx="12" fill="#173D52"/>
+<text x="175" y="180" fill="white"
+font-size="17" font-weight="bold">DATA PREPARATION</text>
+<text x="175" y="204" fill="#CBD5E1"
+font-size="13">25,000 records</text>
+
+<rect x="350" y="145" width="220" height="85"
+rx="12" fill="#155E75"/>
+<text x="460" y="180" fill="white"
+font-size="17" font-weight="bold">PREPROCESSING</text>
+<text x="460" y="204" fill="#CFFAFE"
+font-size="13">Cleaning & Encoding</text>
+
+<rect x="635" y="145" width="220" height="85"
+rx="12" fill="#0F766E"/>
+<text x="745" y="180" fill="white"
+font-size="17" font-weight="bold">OVERSAMPLING</text>
+<text x="745" y="204" fill="#CCFBF1"
+font-size="13">RandomOverSampler</text>
+
+<rect x="920" y="145" width="220" height="85"
+rx="12" fill="#1D4ED8"/>
+<text x="1030" y="180" fill="white"
+font-size="17" font-weight="bold">MODEL TRAINING</text>
+<text x="1030" y="204" fill="#DBEAFE"
+font-size="13">Three Classifiers</text>
+
+<g stroke="#64748B" stroke-width="3"
+fill="none" marker-end="url(#arrow)">
+<path d="M285 187 H340"/>
+<path d="M570 187 H625"/>
+<path d="M855 187 H910"/>
+</g>
+
+<rect x="205" y="325" width="300" height="90"
+rx="12" fill="#334155"/>
+<text x="355" y="360" fill="white"
+font-size="17" font-weight="bold">MODEL EVALUATION</text>
+<text x="355" y="386" fill="#CBD5E1"
+font-size="14">Stratified 5-Fold CV</text>
+
+<rect x="695" y="325" width="300" height="90"
+rx="12" fill="#0F766E"/>
+<text x="845" y="360" fill="white"
+font-size="17" font-weight="bold">STREAMLIT DEPLOYMENT</text>
+<text x="845" y="386" fill="#CCFBF1"
+font-size="14">Interactive Prediction App</text>
+
+<path d="M1030 230 V280 H355 V315"
+stroke="#64748B" stroke-width="3"
+fill="none" marker-end="url(#arrow)"/>
+
+<path d="M505 370 H685"
+stroke="#64748B" stroke-width="3"
+fill="none" marker-end="url(#arrow)"/>
+
+</g>
+</svg>
