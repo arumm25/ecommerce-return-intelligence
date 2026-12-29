@@ -737,33 +737,22 @@ def prediction_form():
             )
 
             account_age_months = st.number_input(
-                "Usia akun (bulan)",
+                "Lama akun pelanggan (bulan)",
                 min_value=0.0,
-                value=12.0
+                value=12.0,
+                help="Lama waktu sejak akun pelanggan dibuat hingga tanggal pesanan. Contoh: 12 berarti akun telah aktif selama 12 bulan."
             )
 
             order_value_band = st.selectbox(
-                "Rentang nilai pesanan",
+                "Kelompok nilai pesanan",
                 [
                     "10-49",
                     "50-99",
                     "100-499",
                     "500-999",
                     "1000+"
-                ]
-            )
-
-            payment_method = st.selectbox(
-                "Metode pembayaran",
-                [
-                    "bank transfer",
-                    "cash on delivery",
-                    "credit card",
-                    "debit card",
-                    "digital wallet",
-                    "paypal"
                 ],
-                format_func=display_category_id
+                help="Pilih kelompok nilai transaksi yang sesuai. Angka pada pilihan mengikuti kategori yang digunakan dalam dataset pelatihan."
             )
 
         with col2:
@@ -802,20 +791,35 @@ def prediction_form():
             )
 
             preferred_contact_channel = st.selectbox(
-                "Saluran komunikasi pilihan",
+                "Saluran komunikasi pilihan pelanggan",
                 [
                     "app push",
                     "email",
                     "phone",
                     "sms"
                 ],
-                format_func=display_category_id
+                format_func=display_category_id,
+                help="Saluran yang biasa dipilih pelanggan untuk menerima informasi atau pemberitahuan."
             )
 
             estimated_monthly_spend_usd = st.number_input(
-                "Estimasi belanja bulanan (USD)",
+                "Perkiraan belanja pelanggan per bulan (USD)",
                 min_value=0.0,
-                value=300.0
+                value=300.0,
+                help="Perkiraan total belanja pelanggan dalam satu bulan. Masukkan dalam USD sesuai satuan pada dataset pelatihan; jika sumber data dalam rupiah, konversikan terlebih dahulu."
+            )
+
+            payment_method = st.selectbox(
+                "Metode pembayaran",
+                [
+                    "bank transfer",
+                    "cash on delivery",
+                    "credit card",
+                    "debit card",
+                    "digital wallet",
+                    "paypal"
+                ],
+                format_func=display_category_id
             )
 
             # Kode zona asal merupakan atribut sistem logistik, bukan informasi
@@ -825,9 +829,9 @@ def prediction_form():
 
         if "origin_zone_code" in input_features:
             st.caption(
-                "Catatan: informasi zona asal pengiriman dikelola oleh sistem logistik. "
-                "Pengguna tidak perlu mengisinya; nilai yang tidak tersedia ditangani "
-                "oleh tahap imputasi pada pipeline model."
+                "Catatan: zona asal pengiriman merupakan data internal logistik. "
+                "Kolom ini tidak perlu diisi pengguna dan nilai yang tidak tersedia "
+                "ditangani oleh pipeline model."
             )
 
         submitted = st.form_submit_button(
