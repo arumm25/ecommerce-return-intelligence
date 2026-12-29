@@ -59,25 +59,46 @@ section[data-testid="stSidebar"] [data-testid="stSidebarContent"]::-webkit-scrol
 /* Clean text-only navigation buttons. */
 section[data-testid="stSidebar"] [data-testid="stButton"]{margin:0 0 8px 0}
 section[data-testid="stSidebar"] [data-testid="stButton"] button{
-    min-height:48px; justify-content:flex-start; text-align:left;
-    padding:10px 14px; border-radius:11px;
-    font-size:14px!important; font-weight:700!important;
+    min-height:50px;
+    justify-content:flex-start;
+    text-align:left;
+    padding:11px 15px;
+    border-radius:11px;
+    font-size:15px!important;
+    font-weight:800!important;
+    letter-spacing:.01em;
+    opacity:1!important;
+    text-shadow:none!important;
 }
-section[data-testid="stSidebar"] [data-testid="stButton"] button p{
-    font-size:14px!important; font-weight:700!important;
+section[data-testid="stSidebar"] [data-testid="stButton"] button p,
+section[data-testid="stSidebar"] [data-testid="stButton"] button span{
+    color:#FFFFFF!important;
+    font-size:15px!important;
+    font-weight:800!important;
+    opacity:1!important;
+    text-shadow:none!important;
 }
+/* Inactive items: white, bold text on a dark-blue button. */
 section[data-testid="stSidebar"] [data-testid="stButton"] button[kind="secondary"]{
-    color:#DCE8F0!important; background:rgba(255,255,255,.045)!important;
-    border:1px solid rgba(255,255,255,.10)!important;
+    color:#FFFFFF!important;
+    background:#203B55!important;
+    border:1px solid #36536D!important;
 }
 section[data-testid="stSidebar"] [data-testid="stButton"] button[kind="secondary"]:hover{
-    color:#fff!important; background:rgba(255,255,255,.11)!important;
-    border-color:rgba(255,255,255,.2)!important;
+    color:#FFFFFF!important;
+    background:#2A4B67!important;
+    border-color:#6D8AA3!important;
 }
+/* Active item: brighter teal background with strong white text. */
 section[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"]{
-    color:#fff!important; background:rgba(15,157,145,.28)!important;
-    border:1px solid rgba(75,220,204,.38)!important;
-    box-shadow:inset 3px 0 0 #27C2B2;
+    color:#FFFFFF!important;
+    background:#087F78!important;
+    border:1px solid #38CFC0!important;
+    box-shadow:inset 4px 0 0 #75F0DF;
+}
+section[data-testid="stSidebar"] [data-testid="stButton"] button[kind="primary"]:hover{
+    color:#FFFFFF!important;
+    background:#07958B!important;
 }
 .nav-context{margin-top:20px;padding:13px 13px 14px;border-radius:12px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09)}
 .nav-context-label{font-size:11px;letter-spacing:.13em;font-weight:800;color:#83B9BC}
