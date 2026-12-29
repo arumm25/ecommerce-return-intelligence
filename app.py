@@ -36,17 +36,36 @@ html,body,[class*="css"]{font-family:'DM Sans',sans-serif}
 h1,h2,h3,h4{font-family:'Manrope',sans-serif!important;color:var(--navy)!important;letter-spacing:-.035em}
 h1{font-size:2.15rem!important;font-weight:800!important}h2{font-size:1.55rem!important;font-weight:750!important}h3{font-size:1.12rem!important;font-weight:750!important}
 p,label,li{color:#425466}
+
 section[data-testid="stSidebar"]{background:linear-gradient(180deg,#10243A 0%,#17344D 100%);border-right:1px solid rgba(255,255,255,.06)}
-section[data-testid="stSidebar"]>div{padding-top:1.5rem}
-section[data-testid="stSidebar"] *{color:#EAF2F7}
-section[data-testid="stSidebar"] div[role="radiogroup"]{gap:5px}
-section[data-testid="stSidebar"] div[role="radiogroup"] label{background:transparent;border:1px solid transparent;border-radius:10px;padding:9px 11px;transition:all .18s ease}
-section[data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.08)}
-section[data-testid="stSidebar"] div[role="radiogroup"] label p{color:#DCE8F0!important;font-weight:600;font-size:13px}
-section[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"]{background:rgba(15,157,145,.22);border:1px solid rgba(58,211,194,.3)}
+section[data-testid="stSidebar"]>div{padding-top:1.35rem}
+section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"]{color:#EAF2F7}
+.brand-lockup{display:flex;align-items:center;gap:11px;padding:7px 2px 24px;border-bottom:1px solid rgba(255,255,255,.15)}
+.brand-symbol{width:42px;height:42px;flex:0 0 42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#20B6A8,#087D83);color:#fff;font-family:'Manrope',sans-serif;font-size:14px;font-weight:800;letter-spacing:-.04em;box-shadow:0 7px 18px rgba(0,0,0,.18)}
+.brand-copy{min-width:0}
+.brand-name{color:#F7FBFD;font-family:'Manrope',sans-serif;font-size:12px;font-weight:800;letter-spacing:.045em;white-space:nowrap}
+.brand-caption{color:#9DB3C4;font-size:10px;margin-top:4px;white-space:nowrap}
+.sidebar-section-label{color:#8FA8BA;font-size:10px;font-weight:800;letter-spacing:.14em;margin:23px 0 9px}
+section[data-testid="stSidebar"] div[role="radiogroup"]{gap:7px}
+section[data-testid="stSidebar"] div[role="radiogroup"] label{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:10px 11px;min-height:42px;transition:all .18s ease}
+section[data-testid="stSidebar"] div[role="radiogroup"] label:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.14)}
+section[data-testid="stSidebar"] div[role="radiogroup"] label p{color:#DCE8F0!important;font-weight:600;font-size:12px}
+section[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"]{background:linear-gradient(90deg,rgba(15,157,145,.28),rgba(15,157,145,.10));border:1px solid rgba(75,220,204,.35);box-shadow:inset 3px 0 0 #27C2B2}
 section[data-testid="stSidebar"] div[role="radiogroup"] label[data-checked="true"] p{color:#fff!important}
-.main-title{font-family:'Manrope',sans-serif;font-size:34px;font-weight:800;color:var(--navy);letter-spacing:-.04em;margin-bottom:4px}
-.subtitle{color:var(--muted);font-size:14px;margin-bottom:22px}
+.nav-context{margin-top:20px;padding:13px 13px 14px;border-radius:12px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09)}
+.nav-context-label{font-size:9px;letter-spacing:.13em;font-weight:800;color:#83B9BC}
+.nav-context-title{font-family:'Manrope',sans-serif;font-size:13px;font-weight:800;color:#fff;margin:6px 0 4px}
+.nav-context-copy{font-size:10px;line-height:1.55;color:#AFC2D0}
+.sidebar-system{margin-top:24px;padding:15px 2px 0;border-top:1px solid rgba(255,255,255,.15)}
+.system-heading{font-size:9px;letter-spacing:.12em;font-weight:800;color:#9DB3C4;display:flex;justify-content:space-between;align-items:center}
+.system-live{font-size:9px;color:#6FE0C8;letter-spacing:.04em}
+.system-model{font-size:12px;color:#F1F6F9;font-weight:700;margin-top:11px}
+.system-meta,.system-version{font-size:10px;color:#9DB3C4;margin-top:4px}
+.page-heading{padding:3px 0 19px;margin-bottom:8px;border-bottom:1px solid #E3EAF0}
+.page-eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;color:#0F928A;margin-bottom:7px}
+.page-title{font-family:'Manrope',sans-serif;font-size:31px;font-weight:800;line-height:1.15;color:#10243A;letter-spacing:-.045em}
+.page-description{font-size:13px;color:#718096;margin-top:8px;max-width:850px;line-height:1.6}
+
 .metric-card{background:#fff;padding:20px;border-radius:15px;border:1px solid var(--line);box-shadow:0 5px 18px rgba(22,45,66,.04);min-height:126px}
 .metric-label{color:#718096;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .metric-value{color:var(--navy);font-family:'Manrope',sans-serif;font-size:29px;font-weight:800;margin-top:9px}
@@ -67,7 +86,7 @@ div[data-testid="stAlert"]{border-radius:11px}
 .info-strip{padding:13px 15px;border-radius:11px;background:#EAF5F7;border:1px solid #D8EAED;color:#355B69;font-size:12px}
 .footer{text-align:center;color:#91A0AE;font-size:10px;padding:20px 0 0;letter-spacing:.03em}
 hr{border-color:var(--line)}
-@media(max-width:800px){.block-container{padding:1rem}.hero-title{font-size:21px}.metric-value{font-size:24px}}
+@media(max-width:800px){.block-container{padding:1rem}.hero-title{font-size:21px}.metric-value{font-size:24px}.page-title{font-size:25px}.brand-name{font-size:10px}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -269,48 +288,106 @@ except Exception as e:
     st.stop()
 
 # ============================================================
-# 5. APPLICATION HEADER
+# 5. NAVIGATION & PAGE IDENTITY
 # ============================================================
 
-st.markdown(
-    '<div class="main-title">Return Intelligence</div>',
-    unsafe_allow_html=True
-)
+NAV_ITEMS = {
+    "▦  Overview": "Dashboard",
+    "◉  Single prediction": "Return Prediction",
+    "⇧  Batch prediction": "Batch Prediction",
+    "▤  Model performance": "Model Insights",
+    "ⓘ  Model details": "Model Information",
+}
 
-st.markdown(
-    '<div class="subtitle">E-Commerce Return Prediction System | '
-    'Machine Learning Decision Support Dashboard</div>',
-    unsafe_allow_html=True
-)
+NAV_DESCRIPTIONS = {
+    "Dashboard": "A concise view of model quality and the strongest return-risk signals.",
+    "Return Prediction": "Assess one order using customer, product, payment, and delivery details.",
+    "Batch Prediction": "Score multiple orders from a CSV file and export the prediction results.",
+    "Model Insights": "Review evaluation metrics and the features contributing most to predictions.",
+    "Model Information": "Explore the model architecture, preprocessing workflow, and limitations.",
+}
 
-# ============================================================
-# 6. SIDEBAR NAVIGATION
-# ============================================================
+PAGE_HEADERS = {
+    "Dashboard": (
+        "RETURN ANALYTICS",
+        "Return risk overview",
+        "Monitor model quality and explore the strongest signals associated with order returns."
+    ),
+    "Return Prediction": (
+        "PREDICTION WORKSPACE",
+        "Single-order assessment",
+        "Enter an order profile to estimate its return probability using the deployed model."
+    ),
+    "Batch Prediction": (
+        "PREDICTION WORKSPACE",
+        "Batch order assessment",
+        "Upload order records, validate the required fields, and generate predictions at scale."
+    ),
+    "Model Insights": (
+        "MODEL EVALUATION",
+        "Performance and predictive drivers",
+        "Review the final test metrics and the relative importance of the model input features."
+    ),
+    "Model Information": (
+        "TECHNICAL REFERENCE",
+        "Model documentation",
+        "Understand the selected algorithm, its component learners, and the end-to-end workflow."
+    ),
+}
 
 st.sidebar.markdown(
-    """<div class="sidebar-brand"><div class="brand-mark">R</div><div class="brand-name">RETURN INTELLIGENCE</div><div class="brand-caption">Predictive Analytics Platform</div></div><div class="nav-caption">Workspace</div>""",
+    '''
+    <div class="brand-lockup">
+        <div class="brand-symbol">RI</div>
+        <div class="brand-copy">
+            <div class="brand-name">RETURN INTELLIGENCE</div>
+            <div class="brand-caption">E-commerce risk analytics</div>
+        </div>
+    </div>
+    <div class="sidebar-section-label">WORKSPACE</div>
+    ''',
     unsafe_allow_html=True
 )
 
-st.sidebar.divider()
-
-page = st.sidebar.radio(
-    "MAIN MENU",
-    [
-        "Dashboard",
-        "Return Prediction",
-        "Batch Prediction",
-        "Model Insights",
-        "Model Information"
-    ]
+selected_nav = st.sidebar.radio(
+    "Navigate",
+    list(NAV_ITEMS.keys()),
+    label_visibility="collapsed"
 )
-
-st.sidebar.divider()
+page = NAV_ITEMS[selected_nav]
 
 st.sidebar.markdown(
-    """<div class="nav-caption" style="margin-top:22px">System</div><div class="sidebar-status"><div class="sidebar-status-title"><span class="status-dot"></span>MODEL STATUS · ACTIVE</div><div class="sidebar-status-model">Voting Classifier</div><div class="sidebar-version">Version 1.0.0 · Hyperparameter Tuning</div></div>""",
+    f'''
+    <div class="nav-context">
+        <div class="nav-context-label">CURRENT VIEW</div>
+        <div class="nav-context-title">{page}</div>
+        <div class="nav-context-copy">{NAV_DESCRIPTIONS[page]}</div>
+    </div>
+    <div class="sidebar-system">
+        <div class="system-heading">MODEL STATUS <span class="system-live">● LIVE</span></div>
+        <div class="system-model">Voting Classifier</div>
+        <div class="system-meta">3 base learners · Soft voting</div>
+        <div class="system-version">Release 1.0.0</div>
+    </div>
+    ''',
     unsafe_allow_html=True
 )
+
+def render_page_header(page_name):
+    eyebrow, title, description = PAGE_HEADERS[page_name]
+    st.markdown(
+        f'''
+        <div class="page-heading">
+            <div class="page-eyebrow">{eyebrow}</div>
+            <div class="page-title">{title}</div>
+            <div class="page-description">{description}</div>
+        </div>
+        ''',
+        unsafe_allow_html=True
+    )
+
+render_page_header(page)
+
 
 # ============================================================
 # 7. DASHBOARD OVERVIEW
@@ -318,7 +395,7 @@ st.sidebar.markdown(
 
 if page == "Dashboard":
 
-    st.markdown('<div class="hero-panel"><div class="hero-kicker">MACHINE LEARNING DECISION SUPPORT</div><div class="hero-title">Understand return risk. Make better decisions.</div><div class="hero-copy">A central view of model performance, important predictive features, and the tools available to estimate e-commerce return risk.</div></div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero-panel"><div class="hero-kicker">DECISION SUPPORT SNAPSHOT</div><div class="hero-title">Understand the signals behind order returns.</div><div class="hero-copy">Track the model’s evaluation results, identify the strongest predictive drivers, and move directly into single-order or batch assessment.</div></div>', unsafe_allow_html=True)
     st.subheader("Performance at a glance")
     st.caption("Evaluation metrics below summarize the final model performance on the held-out test dataset.")
 
@@ -443,7 +520,8 @@ if page == "Dashboard":
 
 def prediction_form():
 
-    st.subheader("Customer Order Information")
+    st.subheader("Order profile")
+    st.caption("Provide the order attributes below. The model will process the inputs using the same preprocessing pipeline used during training.")
 
     with st.form("prediction_form"):
 
@@ -705,10 +783,8 @@ def prediction_form():
 
 if page == "Return Prediction":
 
-    st.subheader("Estimate return probability")
-
-    st.write(
-        "Enter customer, product, and delivery details to estimate the likelihood that an order will be returned."
+    st.caption(
+        "Complete the order profile below to calculate the model-estimated probability of a return."
     )
 
     prediction_form()
@@ -719,10 +795,10 @@ if page == "Return Prediction":
 
 if page == "Batch Prediction":
 
-    st.subheader("Score multiple orders")
+    st.subheader("Assess multiple orders")
 
     st.write(
-        "Upload a CSV file containing order records to generate predictions in one run."
+        "Upload a CSV containing the required order features. The application will validate the columns, score each record, and prepare a downloadable results file."
     )
 
     uploaded_file = st.file_uploader(
@@ -814,7 +890,7 @@ if page == "Batch Prediction":
 
 if page == "Model Insights":
 
-    st.subheader("Final model performance")
+    st.subheader("Evaluation summary")
 
     metrics_df = pd.DataFrame({
         "Metric": [
@@ -837,7 +913,7 @@ if page == "Model Insights":
         hide_index=True
     )
 
-    st.subheader("Feature Importance")
+    st.subheader("Most influential input features")
 
     importance_sorted = feature_importance.sort_values(
         "Importance Mean",
@@ -869,7 +945,7 @@ if page == "Model Insights":
 
 if page == "Model Information":
 
-    st.subheader("Model information")
+    st.subheader("Model specification")
 
     st.markdown("""
     ### E-Commerce Return Prediction System
