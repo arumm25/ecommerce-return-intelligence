@@ -341,9 +341,9 @@ except Exception as e:
 
 NAV_ITEMS = {
     "Ringkasan": "Dashboard",
-    "Prediksi Pesanan": "Return Prediction",
-    "Prediksi Massal": "Batch Prediction",
-    "Performa Model": "Model Insights",
+    "Prediksi Satu Pesanan": "Return Prediction",
+    "Prediksi Banyak Pesanan": "Batch Prediction",
+    "Evaluasi Model": "Model Insights",
     "Informasi Model": "Model Information",
 }
 
@@ -362,19 +362,19 @@ PAGE_HEADERS = {
         "Pantau kualitas model dan kenali faktor yang berkaitan dengan kemungkinan retur pesanan."
     ),
     "Return Prediction": (
-        "RUANG PREDIKSI",
+        "ANALISIS PESANAN",
         "Prediksi satu pesanan",
-        "Masukkan informasi pesanan untuk memperkirakan kemungkinan pesanan mengalami retur."
+        "Masukkan data pesanan untuk memperoleh estimasi kemungkinan retur beserta penjelasan hasilnya."
     ),
     "Batch Prediction": (
-        "RUANG PREDIKSI",
+        "ANALISIS BANYAK PESANAN",
         "Prediksi banyak pesanan",
-        "Unggah data pesanan, periksa kelengkapan kolom, dan lakukan prediksi secara massal."
+        "Unggah file CSV untuk menganalisis beberapa pesanan sekaligus dan mengunduh hasilnya."
     ),
     "Model Insights": (
         "EVALUASI MODEL",
-        "Performa dan faktor prediksi",
-        "Tinjau hasil evaluasi akhir dan tingkat kepentingan fitur yang digunakan model."
+        "Evaluasi kinerja model",
+        "Pelajari hasil pengujian model dan fitur yang paling berpengaruh dalam proses prediksi."
     ),
     "Model Information": (
         "INFORMASI TEKNIS",
@@ -415,9 +415,9 @@ page = st.session_state.active_page
 
 PAGE_DISPLAY_NAMES = {
     "Dashboard": "Ringkasan",
-    "Return Prediction": "Prediksi Pesanan",
-    "Batch Prediction": "Prediksi Massal",
-    "Model Insights": "Performa Model",
+    "Return Prediction": "Prediksi Satu Pesanan",
+    "Batch Prediction": "Prediksi Banyak Pesanan",
+    "Model Insights": "Evaluasi Model",
     "Model Information": "Informasi Model"
 }
 
@@ -468,16 +468,16 @@ FEATURE_LABELS_ID = {
     "account_age_months": "Usia akun (bulan)",
     "order_value_band": "Rentang nilai pesanan",
     "payment_method": "Metode pembayaran",
-    "promised_delivery_days": "Estimasi waktu pengiriman (hari)",
+    "promised_delivery_days": "Batas waktu pengiriman yang dijanjikan (hari)",
     "order_date": "Tanggal pesanan",
     "order_month": "Bulan pesanan",
     "order_dayofweek": "Hari pesanan",
     "shipping_method": "Metode pengiriman",
-    "order_amount_hike_pct": "Kenaikan nilai pesanan (%)",
+    "order_amount_hike_pct": "Persentase kenaikan nilai pesanan (%)",
     "locker_distance_km": "Jarak ke loker (km)",
     "preferred_contact_channel": "Saluran komunikasi pilihan",
     "estimated_monthly_spend_usd": "Estimasi belanja bulanan (USD)",
-    "origin_zone_code": "Kode zona asal pengiriman"
+    "origin_zone_code": "Zona asal pengiriman"
 }
 
 if page == "Dashboard":
@@ -491,7 +491,7 @@ if page == "Dashboard":
     metrics = [
         ("Akurasi", performance["accuracy"]),
         ("Presisi", performance["precision"]),
-        ("Recall", performance["recall"]),
+        ("Sensitivitas (Recall)", performance["recall"]),
         ("Skor F1", performance["f1_score"])
     ]
 
@@ -526,7 +526,7 @@ if page == "Dashboard":
             "Metrik": [
                 "Akurasi",
                 "Presisi",
-                "Recall",
+                "Sensitivitas (Recall)",
                 "Skor F1"
             ],
             "Skor": [
@@ -594,6 +594,12 @@ if page == "Dashboard":
             fig,
             use_container_width=True
         )
+        if "origin_zone_code" in feature_importance.get("Feature", pd.Series(dtype=str)).values:
+            st.caption(
+                "Catatan: zona asal pengiriman tetap ditampilkan karena merupakan fitur "
+                "yang digunakan model, tetapi tidak diminta sebagai input manual. "
+                "Nilai yang tidak tersedia ditangani oleh pipeline imputasi."
+            )
 
     st.markdown('<div class="panel-heading">Mulai gunakan aplikasi</div>', unsafe_allow_html=True)
     guide_cols = st.columns(3)
@@ -763,7 +769,7 @@ def prediction_form():
         with col2:
 
             promised_delivery_days = st.number_input(
-                "Estimasi waktu pengiriman (hari)",
+                "Batas waktu pengiriman yang dijanjikan (hari)",
                 min_value=0.0,
                 value=5.0
             )
@@ -785,7 +791,7 @@ def prediction_form():
             )
 
             order_amount_hike_pct = st.number_input(
-                "Kenaikan nilai pesanan (%)",
+                "Persentase kenaikan nilai pesanan (%)",
                 value=15.0
             )
 
@@ -812,13 +818,17 @@ def prediction_form():
                 value=300.0
             )
 
-            origin_zone_code = None
-            if "origin_zone_code" in input_features:
-                origin_zone_code = st.text_input(
-                    "Kode zona asal pengiriman",
-                    value="",
-                    help="Fitur ini berasal dari data zona asal pengiriman pada dataset. Gunakan kode dari sumber data pesanan atau sistem logistik; jangan mengisi dengan kode perkiraan. Jika tidak tersedia, biarkan kosong agar pipeline menangani nilai tersebut sesuai konfigurasi pelatihan."
-                )
+            # Kode zona asal merupakan atribut sistem logistik, bukan informasi
+            # yang realistis untuk diminta dari pengguna umum. Nilai kosong akan
+            # ditangani oleh imputasi kategorikal yang sudah dilatih di dalam pipeline.
+            origin_zone_code = np.nan
+
+        if "origin_zone_code" in input_features:
+            st.caption(
+                "Catatan: informasi zona asal pengiriman dikelola oleh sistem logistik. "
+                "Pengguna tidak perlu mengisinya; nilai yang tidak tersedia ditangani "
+                "oleh tahap imputasi pada pipeline model."
+            )
 
         submitted = st.form_submit_button(
             "Proses prediksi pesanan",
@@ -1064,7 +1074,6 @@ def prediction_form():
                     "promised_delivery_days", "order_date", "shipping_method",
                     "order_amount_hike_pct", "locker_distance_km",
                     "preferred_contact_channel", "estimated_monthly_spend_usd",
-                    "origin_zone_code"
                 ]
                 available_summary_fields = [
                     field for field in summary_fields if field in raw_data.columns
@@ -1084,17 +1093,21 @@ def prediction_form():
                         "account_age_months": "Usia akun (bulan)",
                         "order_value_band": "Rentang nilai pesanan",
                         "payment_method": "Metode pembayaran",
-                        "promised_delivery_days": "Estimasi waktu pengiriman (hari)",
+                        "promised_delivery_days": "Batas waktu pengiriman yang dijanjikan (hari)",
                         "order_date": "Tanggal pesanan",
                         "shipping_method": "Metode pengiriman",
-                        "order_amount_hike_pct": "Kenaikan nilai pesanan (%)",
+                        "order_amount_hike_pct": "Persentase kenaikan nilai pesanan (%)",
                         "locker_distance_km": "Jarak ke loker (km)",
                         "preferred_contact_channel": "Saluran komunikasi pilihan",
                         "estimated_monthly_spend_usd": "Estimasi belanja bulanan (USD)",
-                        "origin_zone_code": "Kode zona asal pengiriman"
                     }.get(field, field) for field in summary.index
                 ]
                 st.dataframe(summary, use_container_width=True)
+                if "origin_zone_code" in input_features:
+                    st.caption(
+                        "Zona asal pengiriman tidak dimasukkan secara manual dan "
+                        "ditangani oleh pipeline imputasi model."
+                    )
 
             st.caption(
                 "Penting: probabilitas merupakan estimasi model, bukan jaminan atau ukuran "
@@ -1130,7 +1143,7 @@ if page == "Batch Prediction":
     st.subheader("Prediksi beberapa pesanan sekaligus")
 
     st.write(
-        "Unggah file CSV yang berisi fitur pesanan. Aplikasi akan memeriksa kolom, memproses setiap baris, dan menyiapkan file hasil yang dapat diunduh."
+        "Unggah file CSV berisi data pesanan. Aplikasi memeriksa kolom wajib, memproses setiap baris, lalu menyediakan hasil prediksi untuk diunduh. Kolom zona asal pengiriman bersifat opsional."
     )
 
     uploaded_file = st.file_uploader(
@@ -1153,13 +1166,15 @@ if page == "Batch Prediction":
 
             if st.button("Jalankan prediksi massal"):
 
+                # origin_zone_code merupakan atribut logistik yang tidak wajib
+                # dimasukkan pengguna. Kolom lain tetap wajib agar prediksi valid.
+                optional_columns = {"origin_zone_code"}
                 missing_columns = [
                     col for col in input_features
-                    if col not in batch_data.columns
+                    if col not in batch_data.columns and col not in optional_columns
                 ]
 
                 if missing_columns:
-
                     missing_labels = [
                         FEATURE_LABELS_ID.get(col, col) for col in missing_columns
                     ]
@@ -1167,13 +1182,19 @@ if page == "Batch Prediction":
                         f"Kolom wajib belum tersedia pada file CSV: {missing_labels}. "
                         "Pastikan nama kolom pada file sesuai dengan template dataset/model."
                     )
-
                     st.stop()
 
-                # Pipeline performs cleaning internally.
-                model_input = batch_data.reindex(
-                    columns=input_features
-                )
+                # Tambahkan kolom opsional sebagai nilai kosong. Pipeline terlatih
+                # akan menangani nilai tersebut melalui imputasi kategorikal.
+                model_input = batch_data.reindex(columns=input_features)
+                if "origin_zone_code" in input_features and "origin_zone_code" not in batch_data.columns:
+                    model_input["origin_zone_code"] = np.nan
+
+                if "origin_zone_code" in input_features and "origin_zone_code" not in batch_data.columns:
+                    st.info(
+                        "Kolom zona asal pengiriman tidak ditemukan. Nilai tersebut "
+                        "akan ditangani otomatis oleh pipeline imputasi model."
+                    )
 
                 predictions = model.predict(
                     model_input
@@ -1226,13 +1247,14 @@ if page == "Batch Prediction":
 
 if page == "Model Insights":
 
-    st.subheader("Ringkasan evaluasi model")
+    st.subheader("Hasil evaluasi pada data pengujian")
+    st.caption("Nilai berikut dihitung pada data pengujian terpisah dan menggambarkan kinerja model, bukan jaminan ketepatan untuk setiap pesanan.")
 
     metrics_df = pd.DataFrame({
         "Metrik": [
             "Akurasi",
             "Presisi",
-            "Recall",
+            "Sensitivitas (Recall)",
             "Skor F1"
         ],
         "Nilai": [
@@ -1248,8 +1270,14 @@ if page == "Model Insights":
         use_container_width=True,
         hide_index=True
     )
+    st.caption(
+        "Akurasi mengukur ketepatan keseluruhan; presisi mengukur ketepatan prediksi retur; "
+        "sensitivitas mengukur kemampuan menemukan kasus retur; skor F1 merangkum keseimbangan "
+        "antara presisi dan sensitivitas."
+    )
 
-    st.subheader("Fitur input paling berpengaruh")
+    st.subheader("Faktor yang paling berpengaruh terhadap prediksi")
+    st.caption("Grafik menunjukkan tingkat kepentingan relatif fitur pada model. Nilai ini tidak menunjukkan hubungan sebab-akibat.")
 
     importance_sorted = feature_importance.sort_values(
         "Importance Mean",
@@ -1280,6 +1308,10 @@ if page == "Model Insights":
         fig,
         use_container_width=True
     )
+    st.caption(
+        "Kepentingan fitur menunjukkan kontribusi relatif dalam model, bukan bukti bahwa "
+        "fitur tersebut menyebabkan retur."
+    )
 
 # ============================================================
 # 12. ABOUT MODEL PAGE
@@ -1287,38 +1319,59 @@ if page == "Model Insights":
 
 if page == "Model Information":
 
-    st.subheader("Spesifikasi model")
+    st.subheader("Spesifikasi dan cara kerja model")
 
     st.markdown("""
     ### Sistem Prediksi Retur E-Commerce
 
-    Aplikasi ini memperkirakan kemungkinan pesanan e-commerce mengalami retur berdasarkan informasi pelanggan, produk, pesanan, dan pengiriman. Aplikasi berfungsi sebagai alat bantu analisis dan pengambilan keputusan, bukan sebagai jaminan perilaku pelanggan.
+    Aplikasi ini memperkirakan kemungkinan suatu pesanan mengalami retur berdasarkan
+    karakteristik pelanggan, produk, transaksi, dan pengiriman. Hasilnya merupakan
+    alat bantu analisis, bukan kepastian bahwa pelanggan akan melakukan retur.
 
-    **Algoritma akhir:** Voting Classifier
+    **Algoritma akhir: Voting Classifier**
 
-    **Skenario pelatihan:** Hyperparameter Tuning
+    Voting Classifier menggabungkan hasil dari beberapa algoritma dasar untuk
+    menghasilkan satu keputusan prediksi. Sistem ini menggunakan metode *soft voting*,
+    yaitu menggabungkan probabilitas yang dihasilkan setiap algoritma.
 
-    **Algoritma penyusun:**
-    - Logistic Regression
-    - K-Nearest Neighbors
-    - Decision Tree
+    **Algoritma penyusun**
 
-    **Alur prapemrosesan:**
-    - Pembersihan data
-    - Imputasi nilai yang hilang
-    - Penanganan pencilan menggunakan IQR
-    - Standardisasi fitur numerik
-    - One-Hot Encoding
-    - Random Oversampling
+    - **Logistic Regression** — memperkirakan peluang suatu pesanan masuk ke salah satu kelas.
+    - **K-Nearest Neighbors (KNN)** — menentukan kelas berdasarkan kemiripan dengan data pesanan lain.
+    - **Decision Tree** — menghasilkan keputusan melalui serangkaian aturan berdasarkan fitur pesanan.
 
-    **Metrik evaluasi:**
-    - Akurasi
-    - Presisi
-    - Recall
-    - Skor F1
+    Nama algoritma tetap menggunakan istilah resmi berbahasa Inggris agar sesuai
+    dengan nomenklatur ilmiah dan implementasi pada pustaka machine learning.
+
+    **Skenario pengembangan:** Hyperparameter Tuning.
+
+    **Tahapan prapemrosesan data**
+
+    1. Pembersihan dan penyesuaian format data.
+    2. Penanganan nilai yang hilang melalui imputasi.
+    3. Penanganan pencilan menggunakan metode IQR.
+    4. Standardisasi fitur numerik sesuai pipeline.
+    5. Pengubahan fitur kategorikal menggunakan One-Hot Encoding.
+    6. Penyeimbangan kelas menggunakan Random Oversampling pada tahap pelatihan.
+
+    **Metrik evaluasi**
+
+    - **Akurasi** — proporsi seluruh prediksi yang benar.
+    - **Presisi** — ketepatan prediksi pada pesanan yang diklasifikasikan retur.
+    - **Sensitivitas (Recall)** — kemampuan model menemukan pesanan yang benar-benar retur.
+    - **Skor F1** — keseimbangan antara presisi dan sensitivitas.
+
+    **Ambang klasifikasi:** 50%. Pesanan diklasifikasikan sebagai retur apabila
+    probabilitas retur mencapai atau melebihi ambang tersebut.
     """)
 
-    st.info(f"Model yang diterapkan menggunakan {len(input_features)} fitur input. Hasil prediksi merupakan estimasi dan tidak boleh menjadi satu-satunya dasar pengambilan keputusan terhadap pelanggan.")
+    st.info(
+        f"Model menggunakan {len(input_features)} fitur. Atribut zona asal pengiriman "
+        "merupakan data sistem logistik; jika tidak tersedia pada input, nilai kosong "
+        "ditangani oleh tahap imputasi dalam pipeline model."
+        if "origin_zone_code" in input_features
+        else f"Model menggunakan {len(input_features)} fitur input."
+    )
 
 # ============================================================
 # 13. FOOTER
