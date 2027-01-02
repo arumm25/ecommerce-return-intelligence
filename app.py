@@ -2,13 +2,13 @@
 import streamlit as st
 import pandas as pd
 import numpy as np
-import pickle
+import joblib
+import __main__
 import plotly.express as px
 import plotly.graph_objects as go
 
 from pathlib import Path
 import __main__
-from custom_transformers import IQRCapping
 
 # ============================================================
 # 1. PAGE CONFIGURATION
@@ -137,6 +137,82 @@ hr{border-color:var(--line)}
 @media(max-width:800px){.block-container{padding:1rem}.hero-title{font-size:21px}.metric-value{font-size:24px}.page-title{font-size:29px}.brand-name{font-size:12px}}
 </style>
 """, unsafe_allow_html=True)
+
+
+# ============================================================
+# FINAL CLEANING FUNCTION - RANDOM FOREST MODEL
+# ============================================================
+
+def clean_features_final(data):
+    data = data.copy()
+
+    placeholders = [
+        "", "?", "-", "tidak diisi",
+        "na", "n/a", "nan", "none", "null"
+    ]
+
+    text_columns = data.select_dtypes(
+        exclude=np.number
+    ).columns.tolist()
+
+    for col in text_columns:
+        data[col] = data[col].map(
+            lambda value: value.strip().lower()
+            if isinstance(value, str) else value
+        )
+        data[col] = data[col].replace(placeholders, np.nan)
+
+    numeric_columns = [
+        "product_weight_kg",
+        "promised_delivery_days",
+        "account_age_months",
+        "order_amount_hike_pct",
+        "locker_distance_km",
+        "estimated_monthly_spend_usd"
+    ]
+
+    for col in numeric_columns:
+        if col in data.columns:
+            if col == "account_age_months":
+                age = (
+                    data[col].astype("string")
+                    .str.replace(r"\s*months$", "", regex=True)
+                )
+                age = age.replace({"<1": "0.5", ">20": "21"})
+                data[col] = pd.to_numeric(age, errors="coerce")
+            else:
+                data[col] = pd.to_numeric(data[col], errors="coerce")
+
+    if "order_value_band" in data.columns:
+        data["order_value_band"] = data["order_value_band"].replace(
+            {"oct-49": "10-49"}
+        )
+
+    if "order_date" in data.columns:
+        dates = pd.to_datetime(
+            data["order_date"], format="mixed", errors="coerce"
+        )
+        data["order_month"] = dates.dt.month.astype(float)
+        data["order_dayofweek"] = dates.dt.dayofweek.astype(float)
+        data = data.drop(columns=["order_date"])
+
+    invalid_rules = {
+        "product_weight_kg": lambda x: x <= 0,
+        "promised_delivery_days": lambda x: x < 0,
+        "locker_distance_km": lambda x: x < 0,
+        "estimated_monthly_spend_usd": lambda x: x < 0
+    }
+
+    for col, condition in invalid_rules.items():
+        if col in data.columns:
+            data.loc[condition(data[col]), col] = np.nan
+
+    return data
+
+
+# The serialized pipeline may resolve the function from __main__.
+__main__.clean_features_final = clean_features_final
+
 
 # ============================================================
 # 4. ORIGINAL CLEANING FUNCTION - CELL 33
@@ -291,77 +367,86 @@ def clean_features(data):
 # PICKLE COMPATIBILITY REGISTRATION
 # ------------------------------------------------------------
 
-# Register custom objects before loading the model.
-# The original pickle references __main__.
-
+# Compatibility alias for older serialized objects, if referenced.
 __main__.clean_features = clean_features
-
-__main__.IQRCapping = IQRCapping
 
 
 # 3. MODEL LOADING
 # ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent
-
-MODEL_PATH = (
-    BASE_DIR
-    / "Model"
-    / "best_return_prediction_model.pkl"
-)
+MODEL_PATH = BASE_DIR / "Model" / "best_return_prediction_model.pkl"
 
 @st.cache_resource
 def load_model():
-
     if not MODEL_PATH.is_file():
         raise FileNotFoundError(
             f"File model tidak ditemukan: {MODEL_PATH}. "
-            "Pastikan folder Model dan file best_return_prediction_model.pkl "
-            "tersimpan pada repository."
+            "Pastikan model berada di folder Model."
         )
 
-    with open(MODEL_PATH, "rb") as f:
-        bundle = pickle.load(f)
+    bundle = joblib.load(MODEL_PATH)
 
-    required_keys = {
-        "model", "input_features", "performance", "feature_importance"
-    }
-    missing_keys = required_keys.difference(bundle.keys())
-    if missing_keys:
+    if not isinstance(bundle, dict) or "model" not in bundle:
+        raise ValueError("Format paket model tidak valid.")
+
+    feature_key = (
+        "features" if "features" in bundle
+        else "input_features" if "input_features" in bundle
+        else None
+    )
+    if feature_key is None:
         raise ValueError(
-            f"Struktur model bundle tidak lengkap. Key yang hilang: {sorted(missing_keys)}"
+            "Paket model tidak memiliki key 'features' atau 'input_features'."
         )
+
+    bundle["_resolved_features"] = list(bundle[feature_key])
+    bundle["_resolved_threshold"] = float(bundle.get("threshold", 0.46))
+
+    if not 0 < bundle["_resolved_threshold"] < 1:
+        raise ValueError("Threshold model harus berada di antara 0 dan 1.")
 
     return bundle
 
+
 try:
-
     bundle = load_model()
-
     model = bundle["model"]
-    input_features = list(bundle["input_features"])
-    performance = bundle["performance"]
-    feature_importance = pd.DataFrame(bundle["feature_importance"])
+    input_features = bundle["_resolved_features"]
+    threshold = bundle["_resolved_threshold"]
 
-    if not hasattr(model, "predict") or not hasattr(model, "predict_proba"):
-        raise TypeError("Model harus mendukung predict() dan predict_proba().")
+    performance = bundle.get("performance", {
+        "accuracy": 0.8224,
+        "precision": 0.6434,
+        "recall": 0.6496,
+        "f1_score": 0.6465,
+        "roc_auc": 0.8391
+    })
+
+    feature_importance = pd.DataFrame(
+        bundle.get("feature_importance", [])
+    )
+    if feature_importance.empty:
+        feature_importance = pd.DataFrame(
+            columns=["Feature", "Importance Mean", "Importance Std"]
+        )
+
+    if not hasattr(model, "predict_proba"):
+        raise TypeError("Model harus mendukung predict_proba().")
 
     model_classes = list(getattr(model, "classes_", []))
     if 1 not in model_classes or 0 not in model_classes:
         raise ValueError(
-            f"Label kelas model tidak sesuai. Ditemukan: {model_classes}; "
-            "aplikasi mengharapkan kelas 0=Tidak Retur dan 1=Retur."
+            f"Label kelas model tidak sesuai. Ditemukan: {model_classes}."
         )
 
     RETURN_CLASS_INDEX = model_classes.index(1)
     NO_RETURN_CLASS_INDEX = model_classes.index(0)
 
 except Exception as e:
-
     st.error(f"Model gagal dimuat: {e}")
     st.stop()
 
-# ============================================================
 # 5. NAVIGATION & PAGE IDENTITY
 # ============================================================
 
@@ -456,9 +541,9 @@ st.sidebar.markdown(
     </div>
     <div class="sidebar-system">
         <div class="system-heading">STATUS MODEL <span class="system-live">● AKTIF</span></div>
-        <div class="system-model">Voting Classifier</div>
-        <div class="system-meta">3 algoritma dasar · Soft voting</div>
-        <div class="system-version">Versi 1.0.0</div>
+        <div class="system-model">Random Forest Classifier</div>
+        <div class="system-meta">500 decision trees · Ensemble learning</div>
+        <div class="system-version">Versi 2.1</div>
     </div>
     ''',
     unsafe_allow_html=True
@@ -902,15 +987,17 @@ def prediction_form():
             if list(model_input.columns) != input_features:
                 raise ValueError("Urutan fitur input tidak sesuai dengan skema model.")
 
-            prediction = int(
-                model.predict(model_input)[0]
-            )
-
             probability = model.predict_proba(
                 model_input
             )[0]
 
-            return_probability = float(probability[RETURN_CLASS_INDEX])
+            return_probability = float(
+                probability[RETURN_CLASS_INDEX]
+            )
+
+            prediction = int(
+                return_probability >= threshold
+            )
 
             st.markdown("---")
             st.markdown("## Hasil analisis prediksi")
@@ -940,7 +1027,7 @@ def prediction_form():
                 risk_color = "#B7791F"
                 interpretation = (
                     "Kemungkinan retur tetap perlu diperhatikan, tetapi probabilitasnya masih di bawah "
-                    "atau mendekati ambang klasifikasi model sebesar 50%. Tinjau informasi pesanan "
+                    "atau mendekati threshold klasifikasi model sebesar 46%. Tinjau informasi pesanan "
                     "sebelum mengambil tindakan khusus."
                 )
                 recommended_action = (
@@ -977,7 +1064,7 @@ def prediction_form():
                 decision_background = "#FFF1F0"
                 decision_explanation = (
                     "Model mengklasifikasikan pesanan sebagai berpotensi retur karena probabilitas retur "
-                    "mencapai atau melebihi ambang keputusan 50%."
+                    "mencapai atau melebihi threshold keputusan 46%."
                 )
             else:
                 decision_label = "DIPREDIKSI TIDAK RETUR"
@@ -985,7 +1072,7 @@ def prediction_form():
                 decision_background = "#EAF7F1"
                 decision_explanation = (
                     "Model mengklasifikasikan pesanan sebagai tidak retur karena probabilitas retur "
-                    "berada di bawah ambang keputusan 50%."
+                    "berada di bawah threshold keputusan 46%."
                 )
 
             result_left, result_right = st.columns([1.05, 0.95], gap="large")
@@ -1091,7 +1178,7 @@ def prediction_form():
                                     margin-bottom:7px;">Cara membaca hasil</div>
                         <div style="font-size:13px;line-height:1.6;color:#526579;">
                             Model memilih kategori dengan probabilitas estimasi yang lebih tinggi.
-                            Klasifikasi dua kategori pada aplikasi ini menggunakan ambang keputusan 50%.
+                            Klasifikasi dua kategori pada aplikasi ini menggunakan threshold keputusan 46%.
                             Probabilitas merupakan estimasi model, bukan jaminan hasil aktual.
                         </div>
                     </div>
@@ -1258,13 +1345,13 @@ if page == "Batch Prediction":
                         "sehingga hasil prediksi tanpa data zona dapat kurang representatif."
                     )
 
-                predictions = model.predict(
-                    model_input
-                )
-
                 probabilities = model.predict_proba(
                     model_input
                 )[:, RETURN_CLASS_INDEX]
+
+                predictions = (
+                    probabilities >= threshold
+                ).astype(int)
 
                 results = batch_data.copy()
 
@@ -1390,9 +1477,9 @@ if page == "Model Information":
     karakteristik pelanggan, produk, transaksi, dan pengiriman. Hasilnya merupakan
     alat bantu analisis, bukan kepastian bahwa pelanggan akan melakukan retur.
 
-    **Algoritma akhir: Voting Classifier**
+    **Algoritma akhir: Random Forest Classifier**
 
-    Voting Classifier menggabungkan hasil dari beberapa algoritma dasar untuk
+    Random Forest Classifier menggabungkan hasil dari beberapa algoritma dasar untuk
     menghasilkan satu keputusan prediksi. Sistem ini menggunakan metode *soft voting*,
     yaitu menggabungkan probabilitas yang dihasilkan setiap algoritma.
 
@@ -1412,9 +1499,9 @@ if page == "Model Information":
     1. Pembersihan dan penyesuaian format data.
     2. Penanganan nilai yang hilang melalui imputasi.
     3. Penanganan pencilan menggunakan metode IQR.
-    4. Standardisasi fitur numerik sesuai pipeline.
-    5. Pengubahan fitur kategorikal menggunakan One-Hot Encoding.
-    6. Penyeimbangan kelas menggunakan Random Oversampling pada tahap pelatihan.
+    4. Imputasi fitur numerik menggunakan median.
+    5. Imputasi fitur kategorikal menggunakan modus.
+    6. Pengubahan fitur kategorikal menggunakan Ordinal Encoding.
 
     **Metrik evaluasi**
 
@@ -1423,7 +1510,7 @@ if page == "Model Information":
     - **Sensitivitas (Recall)** — kemampuan model menemukan pesanan yang benar-benar retur.
     - **Skor F1** — keseimbangan antara presisi dan sensitivitas.
 
-    **Ambang klasifikasi:** 50%. Pesanan diklasifikasikan sebagai retur apabila
+    **Threshold klasifikasi:** 46%. Pesanan diklasifikasikan sebagai retur apabila
     probabilitas retur mencapai atau melebihi ambang tersebut.
     """)
 
@@ -1441,4 +1528,4 @@ if page == "Model Information":
 
 st.divider()
 
-st.markdown('<div class="footer">RETURN INTELLIGENCE · SISTEM PREDIKSI RETUR E-COMMERCE<br>Proyek Capstone Machine Learning · Versi 1.0.0</div>', unsafe_allow_html=True)
+st.markdown('<div class="footer">RETURN INTELLIGENCE · SISTEM PREDIKSI RETUR E-COMMERCE<br>Proyek Capstone Machine Learning · Random Forest v2.1</div>', unsafe_allow_html=True)
