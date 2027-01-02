@@ -248,9 +248,12 @@ def clean_features(data):
 
     if "order_date" in data.columns:
 
+        # Terima format tanggal dari form aplikasi (MM/DD/YYYY) maupun
+        # CSV umum (YYYY-MM-DD). Parsing dilakukan di dalam pipeline,
+        # sehingga alur preprocessing tetap satu kali dan konsisten.
         order_dates = pd.to_datetime(
             data["order_date"],
-            format="%m/%d/%Y",
+            format="mixed",
             errors="coerce"
         )
 
@@ -310,8 +313,24 @@ MODEL_PATH = (
 @st.cache_resource
 def load_model():
 
+    if not MODEL_PATH.is_file():
+        raise FileNotFoundError(
+            f"File model tidak ditemukan: {MODEL_PATH}. "
+            "Pastikan folder Model dan file best_return_prediction_model.pkl "
+            "tersimpan pada repository."
+        )
+
     with open(MODEL_PATH, "rb") as f:
         bundle = pickle.load(f)
+
+    required_keys = {
+        "model", "input_features", "performance", "feature_importance"
+    }
+    missing_keys = required_keys.difference(bundle.keys())
+    if missing_keys:
+        raise ValueError(
+            f"Struktur model bundle tidak lengkap. Key yang hilang: {sorted(missing_keys)}"
+        )
 
     return bundle
 
@@ -320,19 +339,26 @@ try:
     bundle = load_model()
 
     model = bundle["model"]
-
-    input_features = bundle["input_features"]
-
+    input_features = list(bundle["input_features"])
     performance = bundle["performance"]
+    feature_importance = pd.DataFrame(bundle["feature_importance"])
 
-    feature_importance = pd.DataFrame(
-        bundle["feature_importance"]
-    )
+    if not hasattr(model, "predict") or not hasattr(model, "predict_proba"):
+        raise TypeError("Model harus mendukung predict() dan predict_proba().")
+
+    model_classes = list(getattr(model, "classes_", []))
+    if 1 not in model_classes or 0 not in model_classes:
+        raise ValueError(
+            f"Label kelas model tidak sesuai. Ditemukan: {model_classes}; "
+            "aplikasi mengharapkan kelas 0=Tidak Retur dan 1=Retur."
+        )
+
+    RETURN_CLASS_INDEX = model_classes.index(1)
+    NO_RETURN_CLASS_INDEX = model_classes.index(0)
 
 except Exception as e:
 
     st.error(f"Model gagal dimuat: {e}")
-
     st.stop()
 
 # ============================================================
@@ -596,9 +622,10 @@ if page == "Dashboard":
         )
         if "origin_zone_code" in feature_importance.get("Feature", pd.Series(dtype=str)).values:
             st.caption(
-                "Catatan: zona asal pengiriman tetap ditampilkan karena merupakan fitur "
-                "yang digunakan model, tetapi tidak diminta sebagai input manual. "
-                "Nilai yang tidak tersedia ditangani oleh pipeline imputasi."
+                "Zona asal pengiriman merupakan fitur penting yang digunakan model. "
+                "Pada formulir saat ini nilainya tidak dimasukkan secara manual dan "
+                "akan ditangani melalui imputasi. Untuk penggunaan operasional, "
+                "sebaiknya nilai zona dihubungkan dari sistem logistik."
             )
 
     st.markdown('<div class="panel-heading">Mulai gunakan aplikasi</div>', unsafe_allow_html=True)
@@ -828,10 +855,12 @@ def prediction_form():
             origin_zone_code = np.nan
 
         if "origin_zone_code" in input_features:
-            st.caption(
-                "Catatan: zona asal pengiriman merupakan data internal logistik. "
-                "Kolom ini tidak perlu diisi pengguna dan nilai yang tidak tersedia "
-                "ditangani oleh pipeline model."
+            st.warning(
+                "Zona asal pengiriman merupakan data internal logistik dan tidak diisi "
+                "secara manual pada formulir ini. Pipeline akan melakukan imputasi, "
+                "tetapi fitur ini termasuk salah satu fitur penting model. Karena itu, "
+                "hasil prediksi dapat kurang representatif apabila data zona sebenarnya tersedia "
+                "di sistem operasional tetapi tidak diteruskan ke aplikasi."
             )
 
         submitted = st.form_submit_button(
@@ -870,6 +899,9 @@ def prediction_form():
                 columns=input_features
             )
 
+            if list(model_input.columns) != input_features:
+                raise ValueError("Urutan fitur input tidak sesuai dengan skema model.")
+
             prediction = int(
                 model.predict(model_input)[0]
             )
@@ -878,7 +910,7 @@ def prediction_form():
                 model_input
             )[0]
 
-            return_probability = float(probability[1])
+            return_probability = float(probability[RETURN_CLASS_INDEX])
 
             st.markdown("---")
             st.markdown("## Hasil analisis prediksi")
@@ -887,8 +919,8 @@ def prediction_form():
                 ""
             )
 
-            no_return_probability = float(probability[0])
-            return_probability = float(probability[1])
+            no_return_probability = float(probability[NO_RETURN_CLASS_INDEX])
+            return_probability = float(probability[RETURN_CLASS_INDEX])
 
             # Probability bands are descriptive guidance for users, not model confidence
             # scores and not separately calibrated business-risk categories.
@@ -1159,7 +1191,16 @@ if page == "Batch Prediction":
 
         try:
 
-            batch_data = pd.read_csv(uploaded_file)
+            batch_data = pd.read_csv(uploaded_file, encoding="utf-8-sig")
+
+            if batch_data.empty:
+                st.error("File CSV tidak memiliki baris data untuk diprediksi.")
+                st.stop()
+
+            if batch_data.columns.duplicated().any():
+                duplicated = batch_data.columns[batch_data.columns.duplicated()].tolist()
+                st.error(f"File CSV memiliki nama kolom duplikat: {duplicated}")
+                st.stop()
 
             st.write("Pratinjau data yang diunggah")
 
@@ -1194,10 +1235,27 @@ if page == "Batch Prediction":
                 if "origin_zone_code" in input_features and "origin_zone_code" not in batch_data.columns:
                     model_input["origin_zone_code"] = np.nan
 
+                if "order_date" in input_features:
+                    parsed_dates = pd.to_datetime(
+                        model_input["order_date"],
+                        format="mixed",
+                        errors="coerce"
+                    )
+                    invalid_dates = int(parsed_dates.isna().sum())
+                    if invalid_dates:
+                        st.error(
+                            f"Ditemukan {invalid_dates} tanggal pesanan kosong/tidak valid. "
+                            "Perbaiki kolom order_date menggunakan format tanggal yang valid "
+                            "(contoh: 2027-01-02 atau 01/02/2027), lalu unggah kembali."
+                        )
+                        st.stop()
+
                 if "origin_zone_code" in input_features and "origin_zone_code" not in batch_data.columns:
-                    st.info(
-                        "Kolom zona asal pengiriman tidak ditemukan. Nilai tersebut "
-                        "akan ditangani otomatis oleh pipeline imputasi model."
+                    st.warning(
+                        "Kolom zona asal pengiriman tidak ditemukan. Pipeline akan "
+                        "mengisi nilai kosong sesuai strategi imputasi saat pelatihan. "
+                        "Perlu diperhatikan bahwa fitur ini termasuk fitur penting model, "
+                        "sehingga hasil prediksi tanpa data zona dapat kurang representatif."
                     )
 
                 predictions = model.predict(
@@ -1206,7 +1264,7 @@ if page == "Batch Prediction":
 
                 probabilities = model.predict_proba(
                     model_input
-                )[:, 1]
+                )[:, RETURN_CLASS_INDEX]
 
                 results = batch_data.copy()
 
